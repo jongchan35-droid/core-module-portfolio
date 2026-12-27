@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="코어모듈 포트폴리오" />
+  <title>코어-모듈 하이브리드 포트폴리오 | 월말 리밸런싱 대시보드</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Cpath d='M14 44 L26 30 L36 36 L50 18' fill='none' stroke='%2338bdf8' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='18' r='4' fill='%2322c55e'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1a2335;
+      --border: #243047;
+      --text: #e5edf8;
+      --muted: #93a4be;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --purple: #a78bfa;
+      --gold: #eab308;
+      --cyan: #06b6d4;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top right, #16223a 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding: 24px 16px 56px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title-group h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .title-group p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    /* Regime summary card */
+    .regime-card {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), var(--surface) 60%);
+    }
+
+    .regime-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .regime-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+    }
+
+    .badge-green { background: var(--green-bg); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.35); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-red   { background: var(--red-bg);   color: var(--red);   border: 1px solid rgba(239, 68, 68, 0.35); }
+
+    .regime-desc {
+      margin-top: 10px;
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .asset-bar-wrap {
+      margin-top: 18px;
+    }
+
+    .asset-bar {
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .asset-seg {
+      height: 100%;
+      transition: width 0.35s ease;
+    }
+
+    .asset-legend {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .note-box {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #fcd34d;
+      font-size: 0.83rem;
+    }
+
+    /* Module A traffic light */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .traffic-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .traffic-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .light-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .light-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .light-safe {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+    .light-safe .light-dot {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .light-warn {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+    .light-warn .light-dot {
+      background: var(--red);
+      box-shadow: 0 0 8px var(--red);
+    }
+
+    .metric-main {
+      font-size: 1.5rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-sub {
+      font-size: 0.86rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .and-footer {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+
+    /* Momentum bars */
+    .mom-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mom-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .mom-row.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .mom-row.hurdle {
+      border-style: dashed;
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+
+    .mom-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .ticker-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+    }
+
+    .mini-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .mini-selected { background: rgba(56, 189, 248, 0.2); color: var(--accent); }
+    .mini-hurdle   { background: var(--amber-bg); color: var(--amber); }
+
+    .score-num {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+
+    /* Zero-centered bar track */
+    .bar-track {
+      position: relative;
+      height: 12px;
+      background: #0d1526;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .bar-zero-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: rgba(255, 255, 255, 0.28);
+      z-index: 2;
+    }
+
+    .bar-hurdle-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--amber);
+      z-index: 3;
+    }
+
+    .bar-fill {
+      position: absolute;
+      top: 1px;
+      bottom: 1px;
+      border-radius: 999px;
+      z-index: 1;
+    }
+
+    .mom-sub-returns {
+      margin-top: 7px;
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rule-inline {
+      margin-bottom: 14px;
+      padding: 10px 13px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.06);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      color: var(--muted);
+      font-size: 0.83rem;
+      line-height: 1.55;
+    }
+
+    .rule-inline strong {
+      color: var(--text);
+    }
+
+    .rule-inline code {
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+    }
+
+    .strategy-intro {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+      line-height: 1.65;
+    }
+
+    .strategy-intro strong {
+      color: var(--text);
+    }
+
+    .guide-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .guide-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .guide-head h3 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .guide-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .guide-list li strong {
+      color: var(--text);
+    }
+
+    .guide-list code {
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+    }
+
+    .guide-intent {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.81rem;
+      color: #b7c6dd;
+    }
+
+    .principle-strip {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      font-size: 0.81rem;
+      color: var(--muted);
+    }
+
+    .principle-strip strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+
+    /* Capital calculator & allocation tables */
+    .calc-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    .calc-controls label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .capital-input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      min-width: 220px;
+    }
+
+    .capital-input-wrap:focus-within {
+      border-color: var(--accent);
+    }
+
+    #capital-input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 700;
+      width: 100%;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .unit-won {
+      margin-left: 6px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .preset-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td.num, th.num {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    td.num, th.num {
+      text-align: right;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .ticker-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .acct-total-row td {
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.02);
+      border-top: 1px solid var(--border);
+    }
+
+    .error-banner {
+      background: var(--red-bg);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      padding: 16px;
+      border-radius: var(--radius);
+      display: none;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+      padding-top: 8px;
+    }
+
+    @media (max-width: 820px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .principle-strip {
+        grid-template-columns: 1fr;
+      }
+      .title-group h1 {
+        font-size: 1.3rem;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 14px 12px 44px;
+      }
+      .container {
+        gap: 14px;
+      }
+      .card {
+        padding: 15px;
+      }
+      .traffic-box, .guide-card {
+        padding: 13px;
+      }
+      .regime-desc {
+        font-size: 1.02rem;
+      }
+      .metric-main {
+        font-size: 1.32rem;
+      }
+      .calc-controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .capital-input-wrap {
+        width: 100%;
+        min-width: 0;
+        min-height: 44px;
+      }
+      #capital-input {
+        font-size: 16px;
+      }
+      .preset-btns {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .preset-btn {
+        min-height: 40px;
+        padding: 8px 4px;
+        font-size: 0.82rem;
+      }
+      th, td {
+        padding: 9px 7px;
+        font-size: 0.82rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>코어-모듈 하이브리드 포트폴리오</h1>
+        <p>월말 리밸런싱 신호 대시보드 (Core 50% + Module A 20% + Module B 15% + Module C 15%)</p>
+      </div>
+      <div class="meta-pills">
+        <span class="pill">기준일 <strong id="meta-as-of">-</strong></span>
+        <span class="pill">가격 최신일 <strong id="meta-price-latest">-</strong></span>
+        <span class="pill">UNRATE 기준월 <strong id="meta-unrate-month">-</strong></span>
+      </div>
+    </header>
+
+    <div id="error-banner" class="error-banner" role="alert"></div>
+
+    <!-- 1. 현재 국면 요약 카드 -->
+    <section class="card regime-card">
+      <div class="regime-top">
+        <div>
+          <span id="regime-badge" class="regime-badge badge-green">로딩 중...</span>
+          <div id="regime-desc" class="regime-desc">monthly_signal.json 데이터를 불러오는 중입니다.</div>
+        </div>
+        <span class="tag" id="meta-generated-at">생성시각: -</span>
+      </div>
+
+      <div class="asset-bar-wrap">
+        <div class="asset-bar" id="asset-bar"></div>
+        <div class="asset-legend" id="asset-legend"></div>
+      </div>
+
+      <div id="data-notes" class="note-box" style="display: none;"></div>
+    </section>
+
+    <!-- 2. 모듈 A 신호등 카드 -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span>모듈 A — 거시+가격 이중 잠금</span>
+          <span class="tag">비중 20% · 일반 해외직투</span>
+        </div>
+        <span id="mod-a-final-badge" class="regime-badge badge-green">-</span>
+      </div>
+
+      <div class="rule-inline">
+        <strong>판정 조건 (AND):</strong>
+        <code>^GSPC 종가 &lt; SMA200</code> <strong>AND</strong> <code>미국 실업률(UNRATE) &gt; 최근 12개월 평균(SMA12)</code>이
+        <strong>동시에 참(True)</strong>일 때만 <code>SGOV</code>로 대피합니다. 둘 중 하나라도 거짓이면 <code>QQQM</code>을 계속 보유해 단순 조정장의 잦은 손절(휩소)을 차단합니다.
+      </div>
+
+      <div class="grid-2">
+        <div class="traffic-box">
+          <div class="traffic-head">
+            <strong>조건 1 · 가격 추세 (^GSPC vs SMA200)</strong>
+            <span id="mod-a-price-light" class="light-indicator light-safe">
+              <span class="light-dot"></span><span id="mod-a-price-status">-</span>
+            </span>
+          </div>
+          <div id="mod-a-price-main" class="metric-main">-</div>
+          <div id="mod-a-price-sub" class="metric-sub">-</div>
+        </div>
+
+        <div class="traffic-box">
+          <div class="traffic-head">
+            <strong>조건 2 · 거시 고용 (UNRATE vs SMA12)</strong>
+            <span id="mod-a-macro-light" class="light-indicator light-safe">
+              <span class="light-dot"></span><span id="mod-a-macro-status">-</span>
+            </span>
+          </div>
+          <div id="mod-a-macro-main" class="metric-main">-</div>
+          <div id="mod-a-macro-sub" class="metric-sub">-</div>
+        </div>
+      </div>
+
+      <div class="and-footer">
+        <span>판정 규칙: <strong>가격 하회 AND 실업률 상승</strong> 모두 성립 시에만 <code>SGOV</code> 대피, 그 외 <code>QQQM</code> 유지</span>
+        <span id="mod-a-summary-text">-</span>
+      </div>
+    </section>
+
+    <!-- 3. 모듈 B & C 모멘텀 스코어 비교 막대 -->
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span>모듈 B — 글로벌 주식 모멘텀</span>
+            <span class="tag">15% · 절세계좌</span>
+          </div>
+          <span id="mod-b-badge" class="tag">-</span>
+        </div>
+        <div class="rule-inline">
+          <strong>판정 조건:</strong> 후보(<code>VOO</code>, <code>VXUS</code>)의 평균 모멘텀
+          <code>(3M + 6M + 12M) / 3</code> 중 <strong>1위 &gt; SGOV</strong>이면 1위 보유,
+          <strong>이하(≤)</strong>이면 <code>SGOV</code> 대피. (노란 세로선 = SGOV 허들)
+        </div>
+        <div id="mod-b-bars" class="mom-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span>모듈 C — 방어·실물 모멘텀</span>
+            <span class="tag">15% · 절세계좌</span>
+          </div>
+          <span id="mod-c-badge" class="tag">-</span>
+        </div>
+        <div class="rule-inline">
+          <strong>판정 조건:</strong> 후보(<code>IEF</code>, <code>TIP</code>, <code>VNQ</code>)의 평균 모멘텀
+          <code>(3M + 6M + 12M) / 3</code> 중 <strong>1위 &gt; SGOV</strong>이면 1위 보유,
+          <strong>이하(≤)</strong>이면 <code>SGOV</code> 대피. (노란 세로선 = SGOV 허들)
+        </div>
+        <div id="mod-c-bars" class="mom-list"></div>
+      </div>
+    </section>
+
+    <!-- 4. 실시간 원화 계산기 및 계좌별 실행표 -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span>계좌별 리밸런싱 실행표</span>
+          <span class="tag">총 투자금 입력 시 원화 금액 실시간 재계산</span>
+        </div>
+      </div>
+
+      <div class="calc-controls">
+        <label for="capital-input">총 운용 자본금</label>
+        <div class="capital-input-wrap">
+          <input id="capital-input" type="text" inputmode="numeric" value="100,000,000" aria-label="총 운용 자본금 원화 입력" />
+          <span class="unit-won">원</span>
+        </div>
+        <div class="preset-btns">
+          <button type="button" class="preset-btn" data-capital="50000000">5천만원</button>
+          <button type="button" class="preset-btn" data-capital="100000000">1억원</button>
+          <button type="button" class="preset-btn" data-capital="300000000">3억원</button>
+          <button type="button" class="preset-btn" data-capital="500000000">5억원</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="traffic-box">
+          <div class="traffic-head">
+            <strong>일반 해외직투 계좌 (70%)</strong>
+            <span class="tag">정적 코어 50% + 모듈 A 20%</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>티커</th>
+                  <th>국내 대체 ETF</th>
+                  <th class="num">비중</th>
+                  <th class="num">매수·유지 금액</th>
+                </tr>
+              </thead>
+              <tbody id="table-direct"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="traffic-box">
+          <div class="traffic-head">
+            <strong>연금저축·IRP·ISA 계좌 (30%)</strong>
+            <span class="tag">모듈 B 15% + 모듈 C 15%</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>티커</th>
+                  <th>국내 대체 ETF</th>
+                  <th class="num">비중</th>
+                  <th class="num">매수·유지 금액</th>
+                </tr>
+              </thead>
+              <tbody id="table-tax"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="traffic-box" style="margin-top: 16px;">
+        <div class="traffic-head">
+          <strong>통합 포트폴리오 합산 (100%)</strong>
+          <span class="tag">계좌 통합 최종 비중</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>티커</th>
+                <th>국내 대체 ETF</th>
+                <th>출처 모듈</th>
+                <th class="num">비중</th>
+                <th class="num">매수·유지 금액</th>
+              </tr>
+            </thead>
+            <tbody id="table-combined"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 전략 개요 및 모듈별 판정 규칙 가이드 -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span>전략 구조 및 모듈별 판정 규칙 가이드</span>
+          <span class="tag">Core 50% + Dynamic Modules 50%</span>
+        </div>
+      </div>
+
+      <p class="strategy-intro">
+        <strong>「코어-모듈 하이브리드 포트폴리오」</strong>는 시장 예측이 빗나가더라도 장기 복리를 지키는
+        <strong>정적 영구 코어(50%)</strong>와, 거시 침체·하락 추세에서 손실을 줄이고 강세 자산으로 갈아타는
+        <strong>동적 전술 모듈(50%)</strong>을 결합한 월말 리밸런싱 전략입니다.
+        매매 회전이 낮은 <strong>코어 + 모듈 A(70%)</strong>는 일반 해외직투 계좌에, 월간 교체가 발생할 수 있는
+        <strong>모듈 B + 모듈 C(30%)</strong>는 과세 이연 혜택이 있는 연금저축·IRP·ISA 계좌에 배치해 세후 효율을 높입니다.
+      </p>
+
+      <div class="grid-2">
+        <article class="guide-card">
+          <div class="guide-head">
+            <h3>정적 영구 코어 (Static Core)</h3>
+            <span class="tag">50% · 일반 해외직투</span>
+          </div>
+          <ul class="guide-list">
+            <li><strong>고정 비중:</strong> <code>VOO</code> 25% (미국 대형주) + <code>GLDM</code> 15% (금) + <code>IEF</code> 10% (미 10년 국채)</li>
+            <li><strong>판정 조건:</strong> 신호와 무관하게 항상 동일 비중 유지 (리밸런싱 시 목표 비중 복원)</li>
+            <li><strong>자산군 역할:</strong> 주식(성장)·금(인플레이션/통화가치 방어)·국채(경기침체 완충)의 3축 분산</li>
+          </ul>
+          <div class="guide-intent">
+            전략 의도: 동적 신호가 일시적으로 엇나가더라도 포트폴리오 절반이 흔들리지 않도록 바닥을 고정하고, 양도세·거래비용을 최소화합니다.
+          </div>
+        </article>
+
+        <article class="guide-card">
+          <div class="guide-head">
+            <h3>모듈 A — 거시+가격 이중 잠금</h3>
+            <span class="tag">20% · 일반 해외직투</span>
+          </div>
+          <ul class="guide-list">
+            <li><strong>조건 1 (가격 추세):</strong> S&amp;P 500(<code>^GSPC</code>) 일봉 종가 &lt; 200거래일 단순이동평균(<code>SMA200</code>)</li>
+            <li><strong>조건 2 (거시 고용):</strong> FRED 미국 실업률(<code>UNRATE</code>) 최신 확정치 &gt; 최근 12개월 이동평균(<code>SMA12</code>)</li>
+            <li><strong>최종 판정 (AND):</strong> 두 조건 <strong>모두 True</strong> → <code>SGOV</code> 대피 / 하나라도 False → <code>QQQM</code> 유지</li>
+          </ul>
+          <div class="guide-intent">
+            전략 의도: 고용이 탄탄한 조정장에서는 나스닥(<code>QQQM</code>)을 지켜 반등 수익을 확보하고, 실업률 상승과 하락 추세가 겹치는 대형 침체장(2008, 2020.04 등)에서만 초단기채로 대피합니다.
+          </div>
+        </article>
+
+        <article class="guide-card">
+          <div class="guide-head">
+            <h3>모듈 B — 글로벌 주식 모멘텀</h3>
+            <span class="tag">15% · 연금저축·IRP·ISA</span>
+          </div>
+          <ul class="guide-list">
+            <li><strong>후보 / 허들:</strong> 후보 <code>VOO</code>(미국), <code>VXUS</code>(미국 외 글로벌) / 안전 허들 <code>SGOV</code></li>
+            <li><strong>스코어 공식:</strong> 월말 수정종가 기준 <code>(R_3M + R_6M + R_12M) / 3</code></li>
+            <li><strong>최종 판정:</strong> 후보 1위 스코어 <strong>&gt;</strong> <code>SGOV</code> 스코어 → 1위 편입 / 이하(<strong>≤</strong>) → <code>SGOV</code> 대피</li>
+          </ul>
+          <div class="guide-intent">
+            전략 의도: 미국과 비미국 주식 중 추세가 강한 쪽에 집중 투자하되, 주식 전반이 무위험 초단기채 수익률을 밑도는 약세장에서는 현금성 자산으로 즉시 방어합니다.
+          </div>
+        </article>
+
+        <article class="guide-card">
+          <div class="guide-head">
+            <h3>모듈 C — 방어·실물 모멘텀</h3>
+            <span class="tag">15% · 연금저축·IRP·ISA</span>
+          </div>
+          <ul class="guide-list">
+            <li><strong>후보 / 허들:</strong> 후보 <code>IEF</code>(중기국채), <code>TIP</code>(물가연동채), <code>VNQ</code>(리츠) / 안전 허들 <code>SGOV</code></li>
+            <li><strong>스코어 공식:</strong> 월말 수정종가 기준 <code>(R_3M + R_6M + R_12M) / 3</code></li>
+            <li><strong>최종 판정:</strong> 후보 1위 스코어 <strong>&gt;</strong> <code>SGOV</code> 스코어 → 1위 편입 / 이하(<strong>≤</strong>) → <code>SGOV</code> 대피</li>
+          </ul>
+          <div class="guide-intent">
+            전략 의도: 금리 하락기엔 <code>IEF</code>, 인플레이션기엔 <code>TIP</code>, 부동산 강세기엔 <code>VNQ</code>를 선택하고, 고금리 동반 약세기엔 <code>SGOV</code>로 전환해 방어 자산의 손실을 막습니다.
+          </div>
+        </article>
+      </div>
+
+      <div class="principle-strip">
+        <div>
+          <strong>1. 월 1회 리밸런싱 (NYSE 월말)</strong>
+          매월 미국 NYSE 마지막 거래일 장 마감 후(23:30 UTC) 신호를 산출해 노이즈와 과매매를 방지합니다.
+        </div>
+        <div>
+          <strong>2. 배당 재투자 총수익률 기준</strong>
+          <code>SGOV</code> 및 채권·배당 ETF의 분배금이 수익률에 정확히 반영되도록 수정종가(<code>auto_adjust=True</code>)만 사용합니다.
+        </div>
+        <div>
+          <strong>3. 미래 정보 참조(Look-ahead) 차단</strong>
+          미국 실업률(<code>UNRATE</code>)은 익월 초 공표 시차를 반영해 해당 월말 시점에 확정 공표된 직전 월 수치까지만 사용합니다.
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Core-Module Hybrid Portfolio · Data: Yahoo Finance (Adjusted Close) &amp; FRED UNRATE · Static Dashboard (No Build Required)
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const ASSET_META = {
+        equity:           { label: "주식",          color: "#38bdf8" },
+        bond:             { label: "채권",          color: "#a78bfa" },
+        real_asset:       { label: "금·실물",       color: "#eab308" },
+        ultra_short_bond: { label: "초단기채(현금성)", color: "#22c55e" }
+      };
+
+      const SOURCE_LABELS = {
+        static_core: "정적 코어",
+        module_a: "모듈 A",
+        module_b: "모듈 B",
+        module_c: "모듈 C"
+      };
+
+      const REGIME_STYLE = {
+        FULL_RISK_ON:     { cls: "badge-green", label: "FULL RISK-ON · 강세 풀가동" },
+        EQUITY_RISK_ON:   { cls: "badge-green", label: "EQUITY RISK-ON · 주식 강세 추세" },
+        MOMENTUM_DEFENSE: { cls: "badge-amber", label: "MOMENTUM DEFENSE · 혼조·모멘텀 방어" },
+        MIXED_NEUTRAL:    { cls: "badge-amber", label: "MIXED NEUTRAL · 중립·혼조" },
+        MACRO_TREND_LOCK: { cls: "badge-red",   label: "MACRO TREND LOCK · 이중잠금 방어" },
+        FULL_DEFENSE:     { cls: "badge-red",   label: "FULL DEFENSE · 전면 방어" }
+      };
+
+      let currentPayload = null;
+
+      function fmtPct(v) {
+        const num = Number(v) * 100;
+        const sign = num >= 0 ? "+" : "";
+        return `${sign}${num.toFixed(2)}%`;
+      }
+
+      function fmtKrw(v) {
+        return `${Math.round(Number(v)).toLocaleString("ko-KR")}원`;
+      }
+
+      function fmtNum(v, digits = 2) {
+        return Number(v).toLocaleString("ko-KR", {
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function showError(msg) {
+        const el = document.getElementById("error-banner");
+        el.textContent = msg;
+        el.style.display = "block";
+      }
+
+      function renderRegime(data) {
+        document.getElementById("meta-as-of").textContent = data.as_of_date || "-";
+        document.getElementById("meta-price-latest").textContent = data.price_data_latest || "-";
+        const unrateMonth =
+          (data.data_metadata && data.data_metadata.unrate_reference_month) ||
+          (data.signals && data.signals.module_a && data.signals.module_a.macro_condition && data.signals.module_a.macro_condition.reference_month) ||
+          "-";
+        document.getElementById("meta-unrate-month").textContent = unrateMonth;
+        document.getElementById("meta-generated-at").textContent = `생성시각: ${data.generated_at || "-"}`;
+
+        const style = REGIME_STYLE[data.regime] || { cls: "badge-amber", label: data.regime || "UNKNOWN" };
+        const badgeEl = document.getElementById("regime-badge");
+        badgeEl.className = `regime-badge ${style.cls}`;
+        badgeEl.textContent = style.label;
+        document.getElementById("regime-desc").textContent = data.regime_description || "";
+
+        // Asset class bar
+        const acWeights = data.asset_class_weights || {};
+        const barEl = document.getElementById("asset-bar");
+        const legendEl = document.getElementById("asset-legend");
+        barEl.innerHTML = "";
+        legendEl.innerHTML = "";
+
+        Object.keys(ASSET_META).forEach((key) => {
+          const w = Number(acWeights[key] || 0);
+          const pct = (w * 100).toFixed(1);
+          const meta = ASSET_META[key];
+
+          if (w > 0) {
+            const seg = document.createElement("div");
+            seg.className = "asset-seg";
+            seg.style.width = `${w * 100}%`;
+            seg.style.background = meta.color;
+            seg.title = `${meta.label}: ${pct}%`;
+            barEl.appendChild(seg);
+          }
+
+          const item = document.createElement("span");
+          item.className = "legend-item";
+          item.innerHTML = `<span class="dot" style="background:${meta.color}"></span>${meta.label} <strong>${pct}%</strong>`;
+          legendEl.appendChild(item);
+        });
+
+        const notes = (data.data_metadata && data.data_metadata.notes) || [];
+        const notesEl = document.getElementById("data-notes");
+        if (notes.length > 0) {
+          notesEl.textContent = `데이터 참고: ${notes.join(" / ")}`;
+          notesEl.style.display = "block";
+        } else {
+          notesEl.style.display = "none";
+        }
+      }
+
+      function renderModuleA(modA) {
+        const pc = modA.price_condition;
+        const mc = modA.macro_condition;
+
+        const priceLight = document.getElementById("mod-a-price-light");
+        priceLight.className = `light-indicator ${pc.triggered ? "light-warn" : "light-safe"}`;
+        document.getElementById("mod-a-price-status").textContent = pc.triggered ? "경고 · 200일선 하회" : "정상 · 200일선 상회";
+        document.getElementById("mod-a-price-main").textContent = fmtNum(pc.close, 2);
+        document.getElementById("mod-a-price-sub").textContent =
+          `SMA200 ${fmtNum(pc.sma200, 2)} (괴리율 ${fmtPct(pc.vs_sma200_pct)})`;
+
+        const macroLight = document.getElementById("mod-a-macro-light");
+        macroLight.className = `light-indicator ${mc.triggered ? "light-warn" : "light-safe"}`;
+        document.getElementById("mod-a-macro-status").textContent = mc.triggered ? "경고 · 실업률 상승" : "정상 · 실업률 안정";
+        document.getElementById("mod-a-macro-main").textContent = `${fmtNum(mc.latest, 2)}%`;
+        const ppSign = Number(mc.vs_sma12_pp) >= 0 ? "+" : "";
+        document.getElementById("mod-a-macro-sub").textContent =
+          `기준월 ${mc.reference_month} · SMA12 ${fmtNum(mc.sma12, 2)}% (${ppSign}${fmtNum(mc.vs_sma12_pp, 2)}%p)`;
+
+        const finalBadge = document.getElementById("mod-a-final-badge");
+        finalBadge.className = `regime-badge ${modA.is_defensive ? "badge-red" : "badge-green"}`;
+        finalBadge.textContent = modA.is_defensive
+          ? `대피 발동 → ${modA.selected_ticker}`
+          : `정상 보유 → ${modA.selected_ticker}`;
+
+        document.getElementById("mod-a-summary-text").innerHTML =
+          `최종 선택: <strong class="ticker-code">${escapeHtml(modA.selected_ticker)}</strong> (${escapeHtml(modA.selected_kr_etf || "")})`;
+      }
+
+      function renderMomentumModule(mod, badgeId, containerId) {
+        const badgeEl = document.getElementById(badgeId);
+        badgeEl.textContent = `${mod.selected_ticker} (${mod.is_defensive ? "SGOV 대피" : "모멘텀 편입"})`;
+        badgeEl.style.color = mod.is_defensive ? "var(--amber)" : "var(--accent)";
+
+        const container = document.getElementById(containerId);
+        container.innerHTML = "";
+
+        const entries = Object.entries(mod.scores || {});
+        // Sort candidates by score desc, keep hurdle at bottom
+        entries.sort(([tA, dA], [tB, dB]) => {
+          if (tA === mod.hurdle_ticker) return 1;
+          if (tB === mod.hurdle_ticker) return -1;
+          return dB.score - dA.score;
+        });
+
+        const allVals = entries.map(([, d]) => Math.abs(Number(d.score)));
+        const maxAbs = Math.max(0.05, ...allVals) * 1.15;
+        const toPosPct = (val) => ((Number(val) + maxAbs) / (2 * maxAbs)) * 100;
+        const zeroPct = 50;
+        const hurdlePct = toPosPct(mod.hurdle_score);
+
+        entries.forEach(([ticker, detail]) => {
+          const isHurdle = ticker === mod.hurdle_ticker;
+          const isSelected = ticker === mod.selected_ticker;
+          const score = Number(detail.score);
+
+          const row = document.createElement("div");
+          row.className = `mom-row${isSelected ? " selected" : ""}${isHurdle ? " hurdle" : ""}`;
+
+          const valPct = toPosPct(score);
+          const left = Math.min(zeroPct, valPct);
+          const width = Math.max(0.8, Math.abs(valPct - zeroPct));
+          const fillColor = isHurdle
+            ? "var(--amber)"
+            : score >= 0
+              ? (isSelected ? "var(--accent)" : "var(--green)")
+              : "var(--red)";
+
+          const badgesHtml = [
+            isSelected ? `<span class="mini-badge mini-selected">최종 편입</span>` : "",
+            isHurdle ? `<span class="mini-badge mini-hurdle">허들 기준</span>` : ""
+          ].join("");
+
+          row.innerHTML = `
+            <div class="mom-row-top">
+              <span class="ticker-label">
+                <span class="ticker-code">${escapeHtml(ticker)}</span>
+                ${badgesHtml}
+              </span>
+              <span class="score-num ${score >= 0 ? "pos" : "neg"}">${fmtPct(score)}</span>
+            </div>
+            <div class="bar-track" title="평균 모멘텀 스코어 ${fmtPct(score)} (노란선: ${escapeHtml(mod.hurdle_ticker)} 허들 ${fmtPct(mod.hurdle_score)})">
+              <div class="bar-zero-line" style="left:${zeroPct}%"></div>
+              <div class="bar-hurdle-line" style="left:${hurdlePct}%"></div>
+              <div class="bar-fill" style="left:${left}%;width:${width}%;background:${fillColor}"></div>
+            </div>
+            <div class="mom-sub-returns">
+              <span>3M: <strong>${fmtPct(detail.r_3m)}</strong></span>
+              <span>6M: <strong>${fmtPct(detail.r_6m)}</strong></span>
+              <span>12M: <strong>${fmtPct(detail.r_12m)}</strong></span>
+            </div>
+          `;
+          container.appendChild(row);
+        });
+      }
+
+      function renderAllocations(capitalKrw) {
+        if (!currentPayload || !currentPayload.allocations) return;
+        const allocs = currentPayload.allocations;
+
+        function fillTable(tbodyId, items, showSources) {
+          const tbody = document.getElementById(tbodyId);
+          tbody.innerHTML = "";
+          let sumWeight = 0;
+          let sumAmount = 0;
+
+          (items || []).forEach((item) => {
+            const w = Number(item.weight);
+            const amt = Math.round(capitalKrw * w);
+            sumWeight += w;
+            sumAmount += amt;
+
+            const tr = document.createElement("tr");
+            const srcText = (item.sources || [])
+              .map((s) => SOURCE_LABELS[s] || s)
+              .join(" + ");
+
+            tr.innerHTML = showSources
+              ? `
+                <td><span class="ticker-code">${escapeHtml(item.ticker)}</span></td>
+                <td>${escapeHtml(item.kr_etf || "")}</td>
+                <td>${escapeHtml(srcText)}</td>
+                <td class="num">${(w * 100).toFixed(1)}%</td>
+                <td class="num"><strong>${fmtKrw(amt)}</strong></td>
+              `
+              : `
+                <td><span class="ticker-code">${escapeHtml(item.ticker)}</span></td>
+                <td>${escapeHtml(item.kr_etf || "")}</td>
+                <td class="num">${(w * 100).toFixed(1)}%</td>
+                <td class="num"><strong>${fmtKrw(amt)}</strong></td>
+              `;
+            tbody.appendChild(tr);
+          });
+
+          const totalTr = document.createElement("tr");
+          totalTr.className = "acct-total-row";
+          totalTr.innerHTML = showSources
+            ? `
+              <td colspan="3">합계</td>
+              <td class="num">${(sumWeight * 100).toFixed(1)}%</td>
+              <td class="num">${fmtKrw(sumAmount)}</td>
+            `
+            : `
+              <td colspan="2">계좌 합계</td>
+              <td class="num">${(sumWeight * 100).toFixed(1)}%</td>
+              <td class="num">${fmtKrw(sumAmount)}</td>
+            `;
+          tbody.appendChild(totalTr);
+        }
+
+        fillTable("table-direct", allocs.direct_account_70pct, false);
+        fillTable("table-tax", allocs.tax_advantaged_30pct, false);
+        fillTable("table-combined", allocs.combined_100pct, true);
+      }
+
+      function parseCapitalInput(raw) {
+        const digits = String(raw || "").replace(/[^0-9]/g, "");
+        return digits ? parseInt(digits, 10) : 0;
+      }
+
+      function bindCalculator() {
+        const input = document.getElementById("capital-input");
+
+        input.addEventListener("input", () => {
+          const val = parseCapitalInput(input.value);
+          renderAllocations(val);
+        });
+
+        input.addEventListener("blur", () => {
+          const val = parseCapitalInput(input.value);
+          input.value = val.toLocaleString("ko-KR");
+          renderAllocations(val);
+        });
+
+        document.querySelectorAll(".preset-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const val = parseInt(btn.getAttribute("data-capital"), 10);
+            input.value = val.toLocaleString("ko-KR");
+            renderAllocations(val);
+          });
+        });
+      }
+
+      async function init() {
+        bindCalculator();
+        try {
+          const res = await fetch(`./monthly_signal.json?t=${Date.now()}`, {
+            cache: "no-store"
+          });
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status} — monthly_signal.json을 찾을 수 없습니다.`);
+          }
+          const data = await res.json();
+          currentPayload = data;
+
+          renderRegime(data);
+          renderModuleA(data.signals.module_a);
+          renderMomentumModule(data.signals.module_b, "mod-b-badge", "mod-b-bars");
+          renderMomentumModule(data.signals.module_c, "mod-c-badge", "mod-c-bars");
+
+          const initCap = Number(data.capital_krw) || 100000000;
+          document.getElementById("capital-input").value = initCap.toLocaleString("ko-KR");
+          renderAllocations(initCap);
+        } catch (err) {
+          showError(
+            `데이터 로딩 실패: ${err.message} (로컬에서는 'python -m http.server 8000'으로 실행 후 접속하세요.)`
+          );
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
