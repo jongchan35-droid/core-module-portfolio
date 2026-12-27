@@ -11,6 +11,8 @@
 - `notifier.py`: 텔레그램 리밸런싱 알림 발송 (환경변수 미설정 시 예외 없이 경고 출력)
 - `main.py`: CLI 진입점 (`--as-of`, `--capital`, `--check-eom`, `--out`, `--no-notify`)
 - `index.html`: GitHub Pages 배포용 단일 파일 정적 대시보드 (`monthly_signal.json` 연동)
+- `backtest.py`: 기존 `signal_engine.py`·`data_loader.py`를 그대로 재사용하는 월간 워크포워드 백테스트 엔진 (`backtest_results.json` 생성)
+- `backtest.html`: 과거 백테스트 결과 전용 정적 시각화 페이지 (`backtest_results.json` 연동)
 - `.github/workflows/monthly_rebalance.yml`: 매월 말 `23:30 UTC` 무인 자동 실행·커밋·알림 워크플로우
 - `tests/`: 핵심 로직 및 텔레그램 알림 단위 테스트 (`pytest`)
 

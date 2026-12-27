@@ -81,6 +81,39 @@
       gap: 8px;
     }
 
+    .nav-tabs {
+      display: inline-flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    .nav-link:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .nav-link.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
     .pill {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -706,6 +739,10 @@
   <div class="container">
     <header>
       <div class="title-group">
+        <nav class="nav-tabs" aria-label="페이지 이동">
+          <a class="nav-link active" href="./index.html" aria-current="page">월말 신호 대시보드</a>
+          <a class="nav-link" href="./backtest.html">과거 백테스트 결과 →</a>
+        </nav>
         <h1>코어-모듈 하이브리드 포트폴리오</h1>
         <p>월말 리밸런싱 신호 대시보드 (Core 50% + Module A 20% + Module B 15% + Module C 15%)</p>
       </div>

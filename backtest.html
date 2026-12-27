@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="코어모듈 백테스트" />
+  <title>코어-모듈 하이브리드 포트폴리오 | 과거 백테스트 결과</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Cpath d='M14 44 L26 30 L36 36 L50 18' fill='none' stroke='%2338bdf8' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='18' r='4' fill='%2322c55e'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1a2335;
+      --border: #243047;
+      --text: #e5edf8;
+      --muted: #93a4be;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --purple: #a78bfa;
+      --gold: #eab308;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top right, #16223a 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding: 24px 16px 56px;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-tabs {
+      display: inline-flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    .nav-link:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .nav-link.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .title-group h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .title-group p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill strong { color: var(--text); font-weight: 600; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .sub-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+    }
+
+    /* Controls bar */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .chip-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .capital-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .capital-row label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .capital-input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      min-width: 210px;
+    }
+
+    .capital-input-wrap:focus-within { border-color: var(--accent); }
+
+    #init-capital {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 700;
+      width: 100%;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .unit-won { margin-left: 6px; color: var(--muted); font-size: 0.88rem; }
+
+    /* Highlight KPI cards */
+    .kpi-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-card.primary {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.10), var(--surface-2) 65%);
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .accent { color: var(--accent); }
+
+    /* Chart container */
+    .chart-shell {
+      position: relative;
+      width: 100%;
+      user-select: none;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .swatch-box {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .svg-chart {
+      width: 100%;
+      height: auto;
+      display: block;
+      touch-action: pan-y;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(11, 17, 32, 0.95);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      color: var(--text);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      display: none;
+      z-index: 10;
+      min-width: 195px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-tooltip .tt-date {
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 5px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+    }
+
+    .chart-tooltip .tt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 2px;
+    }
+
+    /* Distribution bars */
+    .dist-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 11px;
+    }
+
+    .dist-row:last-child { margin-bottom: 0; }
+
+    .dist-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dist-track {
+      height: 9px;
+      border-radius: 999px;
+      background: #0d1526;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .dist-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.77rem;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    td.num, th.num {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .ticker-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .mini-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .mp-green { background: var(--green-bg); color: var(--green); }
+    .mp-amber { background: var(--amber-bg); color: var(--amber); }
+    .mp-red   { background: var(--red-bg);   color: var(--red); }
+
+    select.year-select {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    select.year-select:focus { border-color: var(--accent); }
+
+    .crisis-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .crisis-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+
+    .crisis-period {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .crisis-note {
+      font-size: 0.8rem;
+      color: #b7c6dd;
+    }
+
+    .crisis-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .crisis-metrics .cm-col strong {
+      display: block;
+      font-size: 0.9rem;
+      margin-top: 2px;
+    }
+
+    .assumption-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .assumption-list strong { color: var(--text); }
+
+    .error-banner {
+      background: var(--red-bg);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      padding: 16px;
+      border-radius: var(--radius);
+      display: none;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+      padding-top: 8px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 14px 12px 44px; }
+      .container { gap: 14px; }
+      .card { padding: 15px; }
+      .title-group h1 { font-size: 1.28rem; }
+      .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .kpi-value { font-size: 1.28rem; }
+      .capital-row { flex-direction: column; align-items: stretch; }
+      .capital-input-wrap { width: 100%; min-width: 0; min-height: 44px; }
+      #init-capital { font-size: 16px; }
+      .chip-btn { min-height: 38px; }
+      th, td { padding: 8px 7px; font-size: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <nav class="nav-tabs" aria-label="페이지 이동">
+          <a class="nav-link" href="./index.html">← 월말 신호 대시보드</a>
+          <a class="nav-link active" href="./backtest.html" aria-current="page">과거 백테스트 결과</a>
+        </nav>
+        <h1>과거 워크포워드 백테스트 결과</h1>
+        <p>코어-모듈 하이브리드 전략 vs S&amp;P 500(VOO) vs 전통 60/40 월말 리밸런싱 시뮬레이션</p>
+      </div>
+      <div class="meta-pills">
+        <span class="pill">검증 기간 <strong id="meta-period">-</strong></span>
+        <span class="pill">총 개월 <strong id="meta-months">-</strong></span>
+        <span class="pill">생성일 <strong id="meta-generated">-</strong></span>
+      </div>
+    </header>
+
+    <div id="error-banner" class="error-banner" role="alert"></div>
+
+    <!-- 1. 기간 필터 & 초기 투자금 시뮬레이터 -->
+    <section class="card">
+      <div class="controls-bar">
+        <div class="btn-group" id="range-buttons" role="group" aria-label="백테스트 기간 필터">
+          <button type="button" class="chip-btn active" data-range="all">전체 기간</button>
+          <button type="button" class="chip-btn" data-range="10y">최근 10년</button>
+          <button type="button" class="chip-btn" data-range="5y">최근 5년</button>
+          <button type="button" class="chip-btn" data-range="3y">최근 3년</button>
+          <button type="button" class="chip-btn" data-range="2020">2020 코로나</button>
+          <button type="button" class="chip-btn" data-range="2022">2022 약세장</button>
+        </div>
+
+        <div class="btn-group" id="scale-buttons" role="group" aria-label="차트 스케일">
+          <button type="button" class="chip-btn active" data-scale="linear">선형 축</button>
+          <button type="button" class="chip-btn" data-scale="log">로그 축</button>
+        </div>
+      </div>
+
+      <div class="capital-row">
+        <label for="init-capital">초기 투자금 시뮬레이션</label>
+        <div class="capital-input-wrap">
+          <input id="init-capital" type="text" inputmode="numeric" value="100,000,000" aria-label="초기 투자금 원화 입력" />
+          <span class="unit-won">원</span>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="chip-btn cap-preset" data-cap="50000000">5천만원</button>
+          <button type="button" class="chip-btn cap-preset" data-cap="100000000">1억원</button>
+          <button type="button" class="chip-btn cap-preset" data-cap="300000000">3억원</button>
+          <button type="button" class="chip-btn cap-preset" data-cap="500000000">5억원</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 핵심 KPI 요약 카드 -->
+    <section class="grid-4" id="kpi-cards">
+      <div class="kpi-card primary">
+        <div class="kpi-label"><span>본 전략 최종 평가액</span><span class="tag" id="kpi-range-tag">전체</span></div>
+        <div class="kpi-value accent" id="kpi-final-val">-</div>
+        <div class="kpi-sub" id="kpi-total-ret">누적 수익률 -</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>연복리 수익률 (CAGR)</span></div>
+        <div class="kpi-value pos" id="kpi-cagr">-</div>
+        <div class="kpi-sub" id="kpi-cagr-comp">VOO - / 60·40 -</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>최대 낙폭 (MDD)</span></div>
+        <div class="kpi-value neg" id="kpi-mdd">-</div>
+        <div class="kpi-sub" id="kpi-mdd-comp">VOO - / 60·40 -</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label"><span>샤프 / 칼마 비율</span></div>
+        <div class="kpi-value" id="kpi-sharpe">-</div>
+        <div class="kpi-sub" id="kpi-vol-turnover">변동성 - / 회전율 -</div>
+      </div>
+    </section>
+
+    <!-- 3. 누적 자산 성장 곡선 -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span>누적 자산 성장 곡선</span>
+          <span class="tag" id="equity-chart-period">-</span>
+        </div>
+        <span class="tag">그래프 위 터치/마우스로 월별 상세 확인</span>
+      </div>
+      <div class="chart-legend">
+        <span class="legend-item"><span class="swatch" style="background:#38bdf8;height:4px;"></span><strong>코어-모듈 하이브리드</strong></span>
+        <span class="legend-item"><span class="swatch" style="background:#94a3b8;border-top:2px dashed #94a3b8;height:0;"></span>S&amp;P 500 (VOO)</span>
+        <span class="legend-item"><span class="swatch" style="background:#a78bfa;"></span>전통 60/40 (VOO 60 + IEF 40)</span>
+      </div>
+      <div class="chart-shell" id="equity-chart-shell">
+        <svg id="equity-svg" class="svg-chart" viewBox="0 0 960 340" preserveAspectRatio="xMidYMid meet"></svg>
+        <div id="equity-tooltip" class="chart-tooltip"></div>
+      </div>
+    </section>
+
+    <!-- 4. 낙폭(Drawdown) 언더워터 차트 -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span>고점 대비 낙폭 (Drawdown) 비교</span>
+          <span class="tag">하락장 방어력 시각화</span>
+        </div>
+      </div>
+      <div class="chart-legend">
+        <span class="legend-item"><span class="swatch-box" style="background:rgba(56,189,248,0.6);"></span><strong>코어-모듈 하이브리드 낙폭</strong></span>
+        <span class="legend-item"><span class="swatch" style="background:#ef4444;"></span>S&amp;P 500 (VOO) 낙폭</span>
+      </div>
+      <div class="chart-shell" id="dd-chart-shell">
+        <svg id="dd-svg" class="svg-chart" viewBox="0 0 960 220" preserveAspectRatio="xMidYMid meet"></svg>
+        <div id="dd-tooltip" class="chart-tooltip"></div>
+      </div>
+    </section>
+
+    <!-- 5. 전략 vs 벤치마크 상세 지표 비교표 -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span>전략 vs 벤치마크 상세 성과 비교</span>
+          <span class="tag">선택 기간 실시간 계산</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>포트폴리오</th>
+              <th class="num">최종 평가액</th>
+              <th class="num">누적 수익률</th>
+              <th class="num">CAGR</th>
+              <th class="num">변동성(연)</th>
+              <th class="num">샤프</th>
+              <th class="num">소르티노</th>
+              <th class="num">MDD</th>
+              <th class="num">칼마</th>
+              <th class="num">월 승률</th>
+            </tr>
+          </thead>
+          <tbody id="summary-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 6. 자산군 비중 추이 + 국면/모듈 분포 -->
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span>시간별 자산군 비중 추이</span>
+            <span class="tag">동적 리밸런싱 히스토리</span>
+          </div>
+        </div>
+        <div class="chart-legend">
+          <span class="legend-item"><span class="swatch-box" style="background:#38bdf8;"></span>주식</span>
+          <span class="legend-item"><span class="swatch-box" style="background:#a78bfa;"></span>채권</span>
+          <span class="legend-item"><span class="swatch-box" style="background:#eab308;"></span>금·실물</span>
+          <span class="legend-item"><span class="swatch-box" style="background:#22c55e;"></span>초단기채</span>
+        </div>
+        <div class="chart-shell">
+          <svg id="alloc-svg" class="svg-chart" viewBox="0 0 520 220" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span>국면 체류 비율 &amp; 모듈별 선정 빈도</span>
+            <span class="tag">전체 기간 기준</span>
+          </div>
+        </div>
+        <div id="regime-dist-box"></div>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+          <div style="font-size:0.84rem;font-weight:700;margin-bottom:8px;">모듈별 자산 선정 횟수</div>
+          <div id="module-counts-box" style="display:flex;flex-direction:column;gap:7px;font-size:0.82rem;color:var(--muted);"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. 주요 위기·강세 구간 스포트라이트 -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span>주요 위기·강세 구간 검증 스포트라이트</span>
+          <span class="tag">핵심 스트레스 테스트</span>
+        </div>
+      </div>
+      <div class="grid-2" id="crisis-grid"></div>
+    </section>
+
+    <!-- 8. 연도별 수익률 비교표 -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span>연도별 수익률 비교</span>
+          <span class="tag">캘린더 연도별 복리 집계</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>연도</th>
+              <th class="num">개월</th>
+              <th class="num">코어-모듈 하이브리드</th>
+              <th class="num">S&amp;P 500 (VOO)</th>
+              <th class="num">전통 60/40</th>
+              <th class="num">vs 60/40 초과</th>
+            </tr>
+          </thead>
+          <tbody id="yearly-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 9. 월별 리밸런싱 신호 이력표 -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span>월별 리밸런싱 신호 이력</span>
+          <span class="tag">과거 전 구간 검증 로그</span>
+        </div>
+        <select id="history-year-select" class="year-select" aria-label="조회 연도 선택"></select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>기준일</th>
+              <th>국면</th>
+              <th>모듈 A</th>
+              <th>모듈 B</th>
+              <th>모듈 C</th>
+              <th>UNRATE</th>
+              <th class="num">주식/채권/금/현금</th>
+              <th class="num">당월 수익률</th>
+            </tr>
+          </thead>
+          <tbody id="history-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 10. 백테스트 전제 및 데이터 투명성 고지 -->
+    <section class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span>백테스트 가정 및 프록시 고지</span>
+          <span class="tag">Look-ahead Bias 차단 검증</span>
+        </div>
+      </div>
+      <ul class="assumption-list" id="assumption-list"></ul>
+    </section>
+
+    <footer>
+      Core-Module Hybrid Portfolio · Walk-Forward Backtest Viewer · 과거 성과는 미래 수익을 보장하지 않습니다.
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const REGIME_META = {
+        FULL_RISK_ON:     { label: "강세 풀가동",   cls: "mp-green", color: "#22c55e" },
+        EQUITY_RISK_ON:   { label: "주식 강세",     cls: "mp-green", color: "#38bdf8" },
+        MOMENTUM_DEFENSE: { label: "모멘텀 방어",   cls: "mp-amber", color: "#f59e0b" },
+        MIXED_NEUTRAL:    { label: "중립·혼조",     cls: "mp-amber", color: "#eab308" },
+        MACRO_TREND_LOCK: { label: "이중잠금 방어", cls: "mp-red",   color: "#f97316" },
+        FULL_DEFENSE:     { label: "전면 방어",     cls: "mp-red",   color: "#ef4444" }
+      };
+
+      let rawData = null;
+      let activeRange = "all";
+      let activeScale = "linear";
+      let initCapital = 100000000;
+
+      function fmtPct(v, digits = 2) {
+        const n = Number(v) * 100;
+        const sign = n >= 0 ? "+" : "";
+        return `${sign}${n.toFixed(digits)}%`;
+      }
+
+      function fmtKrw(v) {
+        return `${Math.round(Number(v)).toLocaleString("ko-KR")}원`;
+      }
+
+      function fmtShortKrw(v) {
+        const n = Number(v);
+        if (Math.abs(n) >= 1e8) return `${(n / 1e8).toFixed(2)}억원`;
+        if (Math.abs(n) >= 1e4) return `${Math.round(n / 1e4).toLocaleString("ko-KR")}만원`;
+        return fmtKrw(n);
+      }
+
+      function escapeHtml(s) {
+        return String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function showError(msg) {
+        const el = document.getElementById("error-banner");
+        el.textContent = msg;
+        el.style.display = "block";
+      }
+
+      function sliceSeries(series, rangeKey) {
+        if (!series || series.length < 2) return series || [];
+        if (rangeKey === "all") return series;
+        if (rangeKey === "2020") {
+          return series.filter((r) => r.date >= "2019-12-01" && r.date <= "2020-12-31");
+        }
+        if (rangeKey === "2022") {
+          return series.filter((r) => r.date >= "2021-12-01" && r.date <= "2023-01-31");
+        }
+        const monthsMap = { "10y": 120, "5y": 60, "3y": 36 };
+        const n = monthsMap[rangeKey];
+        if (!n) return series;
+        return series.slice(Math.max(0, series.length - (n + 1)));
+      }
+
+      function computeSliceStats(rows, navKey, retKey) {
+        const baseNav = rows[0][navKey];
+        const navs = rows.map((r) => r[navKey] / baseNav);
+        const rets = rows.slice(1).map((r) => Number(r[retKey]));
+        const n = rets.length;
+        const years = n / 12;
+        const totalRet = navs[navs.length - 1] - 1;
+        const cagr = years > 0 && navs[navs.length - 1] > 0
+          ? Math.pow(navs[navs.length - 1], 1 / years) - 1
+          : 0;
+
+        const mean = rets.reduce((a, b) => a + b, 0) / Math.max(1, n);
+        const variance = n > 1
+          ? rets.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / (n - 1)
+          : 0;
+        const std = Math.sqrt(variance);
+        const annVol = std * Math.sqrt(12);
+        const sharpe = std > 1e-12 ? (mean / std) * Math.sqrt(12) : 0;
+
+        const downsideSq = rets.reduce((a, b) => a + Math.pow(Math.min(b, 0), 2), 0) / Math.max(1, n);
+        const downsideDev = Math.sqrt(downsideSq);
+        const sortino = downsideDev > 1e-12 ? (mean / downsideDev) * Math.sqrt(12) : 0;
+
+        let peak = navs[0];
+        let mdd = 0;
+        let peakIdx = 0;
+        let mddPeakIdx = 0;
+        let mddTroughIdx = 0;
+        const ddCurve = navs.map((v, i) => {
+          if (v > peak) { peak = v; peakIdx = i; }
+          const dd = (v / peak) - 1;
+          if (dd < mdd) {
+            mdd = dd;
+            mddPeakIdx = peakIdx;
+            mddTroughIdx = i;
+          }
+          return dd;
+        });
+
+        const calmar = Math.abs(mdd) > 1e-12 ? cagr / Math.abs(mdd) : 0;
+        const winRate = rets.filter((r) => r > 0).length / Math.max(1, n);
+
+        return {
+          navs,
+          ddCurve,
+          months: n,
+          totalReturn: totalRet,
+          cagr,
+          annVol,
+          sharpe,
+          sortino,
+          mdd,
+          mddPeakDate: rows[mddPeakIdx].date,
+          mddTroughDate: rows[mddTroughIdx].date,
+          calmar,
+          winRate
+        };
+      }
+
+      function renderEquityChart(rows, sStats, vStats, bStats) {
+        const svg = document.getElementById("equity-svg");
+        const tooltip = document.getElementById("equity-tooltip");
+        const W = 960, H = 340;
+        const pad = { top: 20, right: 20, bottom: 34, left: 72 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const sVals = sStats.navs.map((v) => v * initCapital);
+        const vVals = vStats.navs.map((v) => v * initCapital);
+        const bVals = bStats.navs.map((v) => v * initCapital);
+        const allVals = [...sVals, ...vVals, ...bVals];
+
+        const minRaw = Math.min(...allVals);
+        const maxRaw = Math.max(...allVals);
+        const minVal = activeScale === "log" ? Math.max(1, minRaw * 0.92) : Math.max(0, minRaw * 0.92);
+        const maxVal = maxRaw * 1.06;
+
+        const xAt = (i) => pad.left + (i / Math.max(1, rows.length - 1)) * plotW;
+        const yAt = (val) => {
+          if (activeScale === "log") {
+            const lv = Math.log(Math.max(1, val));
+            const lmin = Math.log(minVal);
+            const lmax = Math.log(maxVal);
+            return pad.top + (1 - (lv - lmin) / Math.max(1e-9, lmax - lmin)) * plotH;
+          }
+          return pad.top + (1 - (val - minVal) / Math.max(1e-9, maxVal - minVal)) * plotH;
+        };
+
+        const pathOf = (arr) => arr.map((v, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(" ");
+
+        // Grid lines (5 ticks)
+        let gridHtml = "";
+        for (let t = 0; t <= 4; t++) {
+          const frac = t / 4;
+          const val = activeScale === "log"
+            ? Math.exp(Math.log(minVal) + frac * (Math.log(maxVal) - Math.log(minVal)))
+            : minVal + frac * (maxVal - minVal);
+          const y = yAt(val);
+          gridHtml += `<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="#243047" stroke-width="1" />`;
+          gridHtml += `<text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" fill="#93a4be" font-size="11" text-anchor="end">${escapeHtml(fmtShortKrw(val))}</text>`;
+        }
+
+        // X-axis date ticks (up to 6 labels)
+        const tickCount = Math.min(6, rows.length);
+        let xTicksHtml = "";
+        for (let k = 0; k < tickCount; k++) {
+          const idx = Math.round((k / Math.max(1, tickCount - 1)) * (rows.length - 1));
+          const x = xAt(idx);
+          xTicksHtml += `<text x="${x.toFixed(1)}" y="${H - 10}" fill="#93a4be" font-size="11" text-anchor="middle">${rows[idx].date.slice(0, 7)}</text>`;
+        }
+
+        const areaPath = `${pathOf(sVals)} L${xAt(rows.length - 1).toFixed(1)},${(pad.top + plotH).toFixed(1)} L${pad.left},${(pad.top + plotH).toFixed(1)} Z`;
+
+        svg.innerHTML = `
+          <defs>
+            <linearGradient id="stratGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+          ${gridHtml}
+          ${xTicksHtml}
+          <path d="${areaPath}" fill="url(#stratGrad)" />
+          <path d="${pathOf(vVals)}" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="5 4" />
+          <path d="${pathOf(bVals)}" fill="none" stroke="#a78bfa" stroke-width="1.8" />
+          <path d="${pathOf(sVals)}" fill="none" stroke="#38bdf8" stroke-width="2.8" />
+          <line id="eq-hover-line" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}" stroke="#38bdf8" stroke-width="1" stroke-dasharray="3 3" visibility="hidden" />
+          <circle id="eq-hover-dot" cx="0" cy="0" r="5" fill="#38bdf8" stroke="#0b1120" stroke-width="2" visibility="hidden" />
+          <rect id="eq-hit" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" />
+        `;
+
+        const hit = document.getElementById("eq-hit");
+        const hLine = document.getElementById("eq-hover-line");
+        const hDot = document.getElementById("eq-hover-dot");
+
+        function updateHover(clientX) {
+          const rect = svg.getBoundingClientRect();
+          const relX = ((clientX - rect.left) / rect.width) * W;
+          const ratio = Math.max(0, Math.min(1, (relX - pad.left) / plotW));
+          const idx = Math.round(ratio * (rows.length - 1));
+          const x = xAt(idx);
+          const y = yAt(sVals[idx]);
+
+          hLine.setAttribute("x1", x.toFixed(1));
+          hLine.setAttribute("x2", x.toFixed(1));
+          hLine.setAttribute("visibility", "visible");
+          hDot.setAttribute("cx", x.toFixed(1));
+          hDot.setAttribute("cy", y.toFixed(1));
+          hDot.setAttribute("visibility", "visible");
+
+          const r = rows[idx];
+          const rm = REGIME_META[r.regime] || { label: r.regime };
+          tooltip.innerHTML = `
+            <div class="tt-date">${r.date} · ${escapeHtml(rm.label)}</div>
+            <div class="tt-row"><span style="color:#38bdf8">본 전략</span><strong>${fmtShortKrw(sVals[idx])} (${fmtPct(sStats.navs[idx] - 1, 1)})</strong></div>
+            <div class="tt-row"><span style="color:#94a3b8">VOO</span><span>${fmtShortKrw(vVals[idx])} (${fmtPct(vStats.navs[idx] - 1, 1)})</span></div>
+            <div class="tt-row"><span style="color:#a78bfa">60/40</span><span>${fmtShortKrw(bVals[idx])} (${fmtPct(bStats.navs[idx] - 1, 1)})</span></div>
+            <div class="tt-row" style="margin-top:5px;padding-top:4px;border-top:1px solid #243047;color:#93a4be;">
+              <span>신호 A/B/C</span><span>${r.module_a} / ${r.module_b} / ${r.module_c}</span>
+            </div>
+          `;
+          tooltip.style.display = "block";
+          const pctX = x / W;
+          tooltip.style.left = pctX > 0.62 ? `${Math.max(8, (pctX * rect.width) - 215)}px` : `${Math.min(rect.width - 210, pctX * rect.width + 14)}px`;
+          tooltip.style.top = "12px";
+        }
+
+        function hideHover() {
+          hLine.setAttribute("visibility", "hidden");
+          hDot.setAttribute("visibility", "hidden");
+          tooltip.style.display = "none";
+        }
+
+        hit.addEventListener("mousemove", (e) => updateHover(e.clientX));
+        hit.addEventListener("mouseleave", hideHover);
+        hit.addEventListener("touchstart", (e) => {
+          if (e.touches && e.touches[0]) updateHover(e.touches[0].clientX);
+        }, { passive: true });
+        hit.addEventListener("touchmove", (e) => {
+          if (e.touches && e.touches[0]) updateHover(e.touches[0].clientX);
+        }, { passive: true });
+      }
+
+      function renderDrawdownChart(rows, sStats, vStats) {
+        const svg = document.getElementById("dd-svg");
+        const tooltip = document.getElementById("dd-tooltip");
+        const W = 960, H = 220;
+        const pad = { top: 16, right: 20, bottom: 30, left: 60 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const minDd = Math.min(-0.05, ...sStats.ddCurve, ...vStats.ddCurve) * 1.12;
+        const xAt = (i) => pad.left + (i / Math.max(1, rows.length - 1)) * plotW;
+        const yAt = (dd) => pad.top + (dd / minDd) * plotH;
+
+        const pathOf = (arr) => arr.map((v, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(" ");
+        const areaPath = `${pathOf(sStats.ddCurve)} L${xAt(rows.length - 1).toFixed(1)},${pad.top} L${pad.left},${pad.top} Z`;
+
+        let gridHtml = "";
+        for (let t = 0; t <= 3; t++) {
+          const dd = (minDd * t) / 3;
+          const y = yAt(dd);
+          gridHtml += `<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="#243047" stroke-width="1" />`;
+          gridHtml += `<text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" fill="#93a4be" font-size="11" text-anchor="end">${(dd * 100).toFixed(0)}%</text>`;
+        }
+
+        const tickCount = Math.min(6, rows.length);
+        let xTicksHtml = "";
+        for (let k = 0; k < tickCount; k++) {
+          const idx = Math.round((k / Math.max(1, tickCount - 1)) * (rows.length - 1));
+          xTicksHtml += `<text x="${xAt(idx).toFixed(1)}" y="${H - 8}" fill="#93a4be" font-size="11" text-anchor="middle">${rows[idx].date.slice(0, 7)}</text>`;
+        }
+
+        svg.innerHTML = `
+          ${gridHtml}
+          ${xTicksHtml}
+          <path d="${areaPath}" fill="rgba(56, 189, 248, 0.25)" />
+          <path d="${pathOf(vStats.ddCurve)}" fill="none" stroke="#ef4444" stroke-width="1.6" stroke-dasharray="4 3" />
+          <path d="${pathOf(sStats.ddCurve)}" fill="none" stroke="#38bdf8" stroke-width="2.2" />
+          <line id="dd-hover-line" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}" stroke="#93a4be" stroke-width="1" stroke-dasharray="3 3" visibility="hidden" />
+          <rect id="dd-hit" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" />
+        `;
+
+        const hit = document.getElementById("dd-hit");
+        const hLine = document.getElementById("dd-hover-line");
+
+        function updateHover(clientX) {
+          const rect = svg.getBoundingClientRect();
+          const relX = ((clientX - rect.left) / rect.width) * W;
+          const ratio = Math.max(0, Math.min(1, (relX - pad.left) / plotW));
+          const idx = Math.round(ratio * (rows.length - 1));
+          const x = xAt(idx);
+          hLine.setAttribute("x1", x.toFixed(1));
+          hLine.setAttribute("x2", x.toFixed(1));
+          hLine.setAttribute("visibility", "visible");
+
+          tooltip.innerHTML = `
+            <div class="tt-date">${rows[idx].date} 낙폭</div>
+            <div class="tt-row"><span style="color:#38bdf8">본 전략</span><strong>${(sStats.ddCurve[idx] * 100).toFixed(2)}%</strong></div>
+            <div class="tt-row"><span style="color:#ef4444">VOO</span><span>${(vStats.ddCurve[idx] * 100).toFixed(2)}%</span></div>
+          `;
+          tooltip.style.display = "block";
+          const pctX = x / W;
+          tooltip.style.left = pctX > 0.68 ? `${Math.max(8, pctX * rect.width - 190)}px` : `${Math.min(rect.width - 190, pctX * rect.width + 12)}px`;
+          tooltip.style.top = "12px";
+        }
+
+        function hideHover() {
+          hLine.setAttribute("visibility", "hidden");
+          tooltip.style.display = "none";
+        }
+
+        hit.addEventListener("mousemove", (e) => updateHover(e.clientX));
+        hit.addEventListener("mouseleave", hideHover);
+        hit.addEventListener("touchstart", (e) => {
+          if (e.touches && e.touches[0]) updateHover(e.touches[0].clientX);
+        }, { passive: true });
+      }
+
+      function renderAllocationStackChart(rows) {
+        const svg = document.getElementById("alloc-svg");
+        const W = 520, H = 220;
+        const pad = { top: 14, right: 12, bottom: 28, left: 42 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const xAt = (i) => pad.left + (i / Math.max(1, rows.length - 1)) * plotW;
+        const yAt = (pct) => pad.top + (1 - pct) * plotH;
+
+        const layers = [
+          { key: "equity_pct", color: "#38bdf8" },
+          { key: "bond_pct", color: "#a78bfa" },
+          { key: "real_asset_pct", color: "#eab308" },
+          { key: "cash_pct", color: "#22c55e" }
+        ];
+
+        const cumBase = rows.map(() => 0);
+        let pathsHtml = "";
+
+        layers.forEach((layer) => {
+          const topVals = rows.map((r, i) => Math.min(1, cumBase[i] + Number(r[layer.key] || 0)));
+          const topPts = topVals.map((v, i) => `${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`);
+          const botPts = cumBase.map((v, i) => `${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).reverse();
+          pathsHtml += `<polygon points="${topPts.concat(botPts).join(" ")}" fill="${layer.color}" fill-opacity="0.78" />`;
+          topVals.forEach((v, i) => { cumBase[i] = v; });
+        });
+
+        let gridHtml = "";
+        [0, 0.25, 0.5, 0.75, 1.0].forEach((p) => {
+          const y = yAt(p);
+          gridHtml += `<line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.12)" stroke-width="1" />`;
+          gridHtml += `<text x="${pad.left - 6}" y="${(y + 4).toFixed(1)}" fill="#93a4be" font-size="10" text-anchor="end">${Math.round(p * 100)}%</text>`;
+        });
+
+        const tickCount = Math.min(5, rows.length);
+        let xTicksHtml = "";
+        for (let k = 0; k < tickCount; k++) {
+          const idx = Math.round((k / Math.max(1, tickCount - 1)) * (rows.length - 1));
+          xTicksHtml += `<text x="${xAt(idx).toFixed(1)}" y="${H - 8}" fill="#93a4be" font-size="10" text-anchor="middle">${rows[idx].date.slice(0, 7)}</text>`;
+        }
+
+        svg.innerHTML = `${pathsHtml}${gridHtml}${xTicksHtml}`;
+      }
+
+      function renderDynamicViews() {
+        if (!rawData) return;
+        const rows = sliceSeries(rawData.series, activeRange);
+        if (rows.length < 2) return;
+
+        const sStats = computeSliceStats(rows, "strategy_nav", "monthly_return");
+        const vStats = computeSliceStats(rows, "voo_nav", "voo_monthly_return");
+        const bStats = computeSliceStats(rows, "balanced_60_40_nav", "balanced_monthly_return");
+
+        const turnovers = rows.slice(1).map((r) => Number(r.turnover || 0));
+        const annTurnover = turnovers.length > 0
+          ? (turnovers.reduce((a, b) => a + b, 0) / turnovers.length) * 12
+          : 0;
+
+        const rangeLabels = {
+          all: "전체", "10y": "최근 10년", "5y": "최근 5년",
+          "3y": "최근 3년", "2020": "2020 코로나", "2022": "2022 약세장"
+        };
+        document.getElementById("kpi-range-tag").textContent = rangeLabels[activeRange] || activeRange;
+        document.getElementById("equity-chart-period").textContent = `${rows[0].date} ~ ${rows[rows.length - 1].date} (${sStats.months}개월)`;
+
+        const finalStrat = initCapital * (1 + sStats.totalReturn);
+        const finalVoo = initCapital * (1 + vStats.totalReturn);
+        const finalBal = initCapital * (1 + bStats.totalReturn);
+
+        document.getElementById("kpi-final-val").textContent = fmtShortKrw(finalStrat);
+        document.getElementById("kpi-total-ret").textContent = `누적 ${fmtPct(sStats.totalReturn)} (원금 ${fmtShortKrw(initCapital)})`;
+
+        const cagrEl = document.getElementById("kpi-cagr");
+        cagrEl.textContent = fmtPct(sStats.cagr);
+        cagrEl.className = `kpi-value ${sStats.cagr >= 0 ? "pos" : "neg"}`;
+        document.getElementById("kpi-cagr-comp").textContent = `VOO ${fmtPct(vStats.cagr)} · 60/40 ${fmtPct(bStats.cagr)}`;
+
+        document.getElementById("kpi-mdd").textContent = `${(sStats.mdd * 100).toFixed(2)}%`;
+        document.getElementById("kpi-mdd-comp").textContent = `VOO ${(vStats.mdd * 100).toFixed(2)}% · 60/40 ${(bStats.mdd * 100).toFixed(2)}%`;
+
+        document.getElementById("kpi-sharpe").textContent = `${sStats.sharpe.toFixed(2)} / ${sStats.calmar.toFixed(2)}`;
+        document.getElementById("kpi-vol-turnover").textContent = `연 변동성 ${(sStats.annVol * 100).toFixed(2)}% · 연 회전율 ${(annTurnover * 100).toFixed(1)}%`;
+
+        // Summary comparison table
+        const tbody = document.getElementById("summary-table-body");
+        const tableRows = [
+          { name: "코어-모듈 하이브리드 (본 전략)", st: sStats, finalVal: finalStrat, highlight: true },
+          { name: "S&P 500 (VOO 100%)", st: vStats, finalVal: finalVoo, highlight: false },
+          { name: "전통 60/40 (VOO 60 + IEF 40)", st: bStats, finalVal: finalBal, highlight: false }
+        ];
+        tbody.innerHTML = tableRows.map((item) => `
+          <tr style="${item.highlight ? "background:rgba(56,189,248,0.06);font-weight:600;" : ""}">
+            <td>${escapeHtml(item.name)}</td>
+            <td class="num"><strong>${fmtKrw(item.finalVal)}</strong></td>
+            <td class="num ${item.st.totalReturn >= 0 ? "pos" : "neg"}">${fmtPct(item.st.totalReturn)}</td>
+            <td class="num ${item.st.cagr >= 0 ? "pos" : "neg"}">${fmtPct(item.st.cagr)}</td>
+            <td class="num">${(item.st.annVol * 100).toFixed(2)}%</td>
+            <td class="num">${item.st.sharpe.toFixed(2)}</td>
+            <td class="num">${item.st.sortino.toFixed(2)}</td>
+            <td class="num neg">${(item.st.mdd * 100).toFixed(2)}%</td>
+            <td class="num">${item.st.calmar.toFixed(2)}</td>
+            <td class="num">${(item.st.winRate * 100).toFixed(1)}%</td>
+          </tr>
+        `).join("");
+
+        renderEquityChart(rows, sStats, vStats, bStats);
+        renderDrawdownChart(rows, sStats, vStats);
+        renderAllocationStackChart(rows);
+      }
+
+      function renderStaticSections(data) {
+        document.getElementById("meta-period").textContent = `${data.period.start_date} ~ ${data.period.end_date}`;
+        document.getElementById("meta-months").textContent = `${data.period.months}개월 (${data.period.years}년)`;
+        document.getElementById("meta-generated").textContent = (data.generated_at || "-").slice(0, 10);
+
+        // Regime distribution
+        const distBox = document.getElementById("regime-dist-box");
+        distBox.innerHTML = (data.regime_distribution || []).map((item) => {
+          const rm = REGIME_META[item.regime] || { label: item.regime, color: "#93a4be" };
+          const pct = (item.ratio * 100).toFixed(1);
+          return `
+            <div class="dist-row">
+              <div class="dist-top">
+                <span><strong>${escapeHtml(rm.label)}</strong> <span style="color:var(--muted)">(${escapeHtml(item.regime)})</span></span>
+                <span>${item.months}개월 (${pct}%)</span>
+              </div>
+              <div class="dist-track">
+                <div class="dist-fill" style="width:${pct}%;background:${rm.color};"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        // Module selection counts
+        const mc = data.module_selection_counts || {};
+        const mcBox = document.getElementById("module-counts-box");
+        const labels = {
+          module_a: "모듈 A (이중잠금 20%)",
+          module_b: "모듈 B (주식모멘텀 15%)",
+          module_c: "모듈 C (방어·실물 15%)"
+        };
+        mcBox.innerHTML = Object.keys(labels).map((k) => {
+          const pairs = Object.entries(mc[k] || {})
+            .sort((a, b) => b[1] - a[1])
+            .map(([tkr, cnt]) => `<span class="ticker-code">${escapeHtml(tkr)}</span> ${cnt}회`)
+            .join(" · ");
+          return `<div><strong style="color:var(--text)">${labels[k]}:</strong> ${pairs}</div>`;
+        }).join("");
+
+        // Crisis episodes
+        const crisisGrid = document.getElementById("crisis-grid");
+        crisisGrid.innerHTML = (data.crisis_episodes || []).map((ep) => `
+          <article class="crisis-card">
+            <div>
+              <div class="crisis-title">${escapeHtml(ep.title)}</div>
+              <div class="crisis-period">${ep.start} ~ ${ep.end} · 평균 주식 ${(ep.avg_equity_pct * 100).toFixed(1)}% / 초단기채 ${(ep.avg_cash_pct * 100).toFixed(1)}%</div>
+            </div>
+            <div class="crisis-note">${escapeHtml(ep.note)}</div>
+            <div class="crisis-metrics">
+              <div class="cm-col">
+                <span style="color:var(--accent)">본 전략</span>
+                <strong class="${ep.strategy_return >= 0 ? "pos" : "neg"}">${fmtPct(ep.strategy_return)}</strong>
+                <span style="color:var(--muted)">MDD ${(ep.strategy_mdd * 100).toFixed(1)}%</span>
+              </div>
+              <div class="cm-col">
+                <span style="color:var(--muted)">VOO (S&amp;P 500)</span>
+                <strong class="${ep.voo_return >= 0 ? "pos" : "neg"}">${fmtPct(ep.voo_return)}</strong>
+                <span style="color:var(--muted)">MDD ${(ep.voo_mdd * 100).toFixed(1)}%</span>
+              </div>
+              <div class="cm-col">
+                <span style="color:var(--purple)">전통 60/40</span>
+                <strong class="${ep.balanced_return >= 0 ? "pos" : "neg"}">${fmtPct(ep.balanced_return)}</strong>
+                <span style="color:var(--muted)">MDD ${(ep.balanced_mdd * 100).toFixed(1)}%</span>
+              </div>
+            </div>
+          </article>
+        `).join("");
+
+        // Yearly returns table (latest year first)
+        const yearlyTbody = document.getElementById("yearly-table-body");
+        yearlyTbody.innerHTML = [...(data.yearly_returns || [])].reverse().map((yr) => `
+          <tr>
+            <td><strong>${yr.year}</strong></td>
+            <td class="num">${yr.months}개월</td>
+            <td class="num ${yr.strategy >= 0 ? "pos" : "neg"}"><strong>${fmtPct(yr.strategy)}</strong></td>
+            <td class="num ${yr.voo >= 0 ? "pos" : "neg"}">${fmtPct(yr.voo)}</td>
+            <td class="num ${yr.balanced_60_40 >= 0 ? "pos" : "neg"}">${fmtPct(yr.balanced_60_40)}</td>
+            <td class="num ${yr.excess_vs_60_40 >= 0 ? "pos" : "neg"}">${fmtPct(yr.excess_vs_60_40)}</td>
+          </tr>
+        `).join("");
+
+        // History year filter
+        const years = [...new Set((data.series || []).map((r) => r.date.slice(0, 4)))].sort().reverse();
+        const yearSel = document.getElementById("history-year-select");
+        yearSel.innerHTML = years.map((y) => `<option value="${y}">${y}년</option>`).join("") + `<option value="ALL">전체 연도</option>`;
+        yearSel.addEventListener("change", () => renderHistoryTable(yearSel.value));
+        renderHistoryTable(years[0] || "ALL");
+
+        // Assumptions
+        const a = data.assumptions || {};
+        const aList = document.getElementById("assumption-list");
+        const proxyLines = (a.proxy_notes || []).map((n) => `<li><strong>상장 전 프록시 보간:</strong> ${escapeHtml(n)}</li>`).join("");
+        aList.innerHTML = `
+          <li><strong>리밸런싱 주기:</strong> ${escapeHtml(a.rebalance_frequency || "-")}</li>
+          <li><strong>수익률 기준:</strong> ${escapeHtml(a.return_basis || "-")}</li>
+          <li><strong>시차(Look-ahead) 차단:</strong> ${escapeHtml(a.lookahead_prevention || "-")}</li>
+          <li><strong>거래비용/세금:</strong> ${escapeHtml(a.transaction_cost || "-")}</li>
+          ${proxyLines}
+        `;
+      }
+
+      function renderHistoryTable(yearFilter) {
+        const tbody = document.getElementById("history-table-body");
+        const rows = [...(rawData.series || [])]
+          .filter((r) => yearFilter === "ALL" || r.date.startsWith(yearFilter))
+          .reverse();
+
+        tbody.innerHTML = rows.map((r) => {
+          const rm = REGIME_META[r.regime] || { label: r.regime, cls: "mp-amber" };
+          const mix = `${Math.round(r.equity_pct * 100)} / ${Math.round(r.bond_pct * 100)} / ${Math.round(r.real_asset_pct * 100)} / ${Math.round(r.cash_pct * 100)}`;
+          return `
+            <tr>
+              <td>${r.date}</td>
+              <td><span class="mini-pill ${rm.cls}">${escapeHtml(rm.label)}</span></td>
+              <td><span class="ticker-code">${escapeHtml(r.module_a)}</span></td>
+              <td><span class="ticker-code">${escapeHtml(r.module_b)}</span></td>
+              <td><span class="ticker-code">${escapeHtml(r.module_c)}</span></td>
+              <td>${r.unrate_month} (${Number(r.unrate_latest).toFixed(1)}%)</td>
+              <td class="num">${mix}%</td>
+              <td class="num ${r.monthly_return >= 0 ? "pos" : "neg"}">${fmtPct(r.monthly_return)}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      function bindControls() {
+        document.querySelectorAll("#range-buttons .chip-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("#range-buttons .chip-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            activeRange = btn.getAttribute("data-range");
+            renderDynamicViews();
+          });
+        });
+
+        document.querySelectorAll("#scale-buttons .chip-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("#scale-buttons .chip-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            activeScale = btn.getAttribute("data-scale");
+            renderDynamicViews();
+          });
+        });
+
+        const capInput = document.getElementById("init-capital");
+        const parseCap = (raw) => {
+          const digits = String(raw || "").replace(/[^0-9]/g, "");
+          return digits ? parseInt(digits, 10) : 0;
+        };
+        capInput.addEventListener("input", () => {
+          initCapital = Math.max(10000, parseCap(capInput.value));
+          renderDynamicViews();
+        });
+        capInput.addEventListener("blur", () => {
+          initCapital = Math.max(10000, parseCap(capInput.value));
+          capInput.value = initCapital.toLocaleString("ko-KR");
+          renderDynamicViews();
+        });
+        document.querySelectorAll(".cap-preset").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            initCapital = parseInt(btn.getAttribute("data-cap"), 10);
+            capInput.value = initCapital.toLocaleString("ko-KR");
+            renderDynamicViews();
+          });
+        });
+      }
+
+      async function init() {
+        bindControls();
+        try {
+          const res = await fetch(`./backtest_results.json?t=${Date.now()}`, { cache: "no-store" });
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status} — backtest_results.json을 찾을 수 없습니다.`);
+          }
+          rawData = await res.json();
+          renderStaticSections(rawData);
+          renderDynamicViews();
+        } catch (err) {
+          showError(`백테스트 데이터 로딩 실패: ${err.message}`);
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
