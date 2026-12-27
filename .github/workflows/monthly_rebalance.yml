@@ -16,6 +16,11 @@ on:
         description: "운용 자본금(원화, 기본값 100000000)"
         required: false
         default: "100000000"
+      update_backtest:
+        description: "백테스트 결과(backtest_results.json)도 함께 갱신"
+        type: boolean
+        required: false
+        default: true
 
 permissions:
   contents: write
@@ -63,15 +68,35 @@ jobs:
             python main.py --check-eom --capital "$CAPITAL" --out monthly_signal.json
           fi
 
-      - name: Commit and push updated monthly_signal.json
+      - name: Refresh backtest_results.json
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          UPDATE_BACKTEST: ${{ github.event.inputs.update_backtest }}
         run: |
-          if git diff --quiet monthly_signal.json; then
-            echo "monthly_signal.json 변경 없음 — 커밋을 건너뜁니다."
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            if [ "${UPDATE_BACKTEST:-true}" = "true" ]; then
+              python backtest.py --out backtest_results.json
+            else
+              echo "수동 실행 옵션에 따라 백테스트 갱신을 건너뜁니다."
+            fi
+          else
+            # 스케줄 실행 시 monthly_signal.json이 실제로 갱신된(월말 최종 거래일) 경우에만 백테스트 갱신
+            if ! git diff --quiet monthly_signal.json; then
+              python backtest.py --out backtest_results.json
+            else
+              echo "비월말 스킵 — 백테스트 갱신을 건너뜁니다."
+            fi
+          fi
+
+      - name: Commit and push updated signal and backtest JSON
+        run: |
+          if git diff --quiet monthly_signal.json backtest_results.json; then
+            echo "monthly_signal.json 및 backtest_results.json 변경 없음 — 커밋을 건너뜁니다."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           AS_OF=$(python -c "import json; print(json.load(open('monthly_signal.json'))['as_of_date'])")
-          git add monthly_signal.json
-          git commit -m "chore: update monthly_signal.json (${AS_OF})"
+          git add monthly_signal.json backtest_results.json
+          git commit -m "chore: update monthly signal and backtest (${AS_OF})"
           git push
