@@ -5,6 +5,7 @@ from __future__ import annotations
 import sys
 from datetime import date
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -13,6 +14,7 @@ if str(PROJECT_ROOT) not in sys.path:
 import numpy as np
 import pandas as pd
 import pytest
+import requests
 
 import config
 from data_loader import (
@@ -20,6 +22,7 @@ from data_loader import (
     MarketDataset,
     _splice_with_proxy,
     compute_unrate_cutoff_month,
+    download_fred_unrate_csv,
     is_nyse_month_end_trading_day,
     normalize_yfinance_close,
     parse_fred_unrate_csv,
@@ -370,4 +373,28 @@ class TestDataLoaderSafeguards:
             "tax_advantaged_30pct",
             "combined_100pct",
         }
+
+    def test_fred_download_retries_on_timeout_then_succeeds(self) -> None:
+        ok_resp = MagicMock()
+        ok_resp.text = "observation_date,UNRATE\n2024-05-01,3.9\n"
+        ok_resp.raise_for_status.return_value = None
+
+        with patch(
+            "data_loader.requests.get",
+            side_effect=[requests.ReadTimeout("timeout 1"), requests.ReadTimeout("timeout 2"), ok_resp],
+        ) as mock_get, patch("data_loader.time.sleep") as mock_sleep:
+            text = download_fred_unrate_csv(max_retries=4, backoff_seconds=1.0)
+
+        assert "UNRATE" in text
+        assert mock_get.call_count == 3
+        assert mock_sleep.call_count == 2
+
+    def test_fred_download_raises_after_max_retries(self) -> None:
+        with patch(
+            "data_loader.requests.get",
+            side_effect=requests.ReadTimeout("persistent timeout"),
+        ) as mock_get, patch("data_loader.time.sleep"):
+            with pytest.raises(DataValidationError, match="3회 시도"):
+                download_fred_unrate_csv(max_retries=3, backoff_seconds=0.1)
+        assert mock_get.call_count == 3
 

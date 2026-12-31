@@ -56,16 +56,18 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
         run: |
           CAPITAL="${INPUT_CAPITAL:-100000000}"
+          # GitHub Actions 크론이 자정 UTC 혼잡으로 수 시간 지연되더라도
+          # 직전 마감된 NYSE 거래일(America/New_York 기준, -6시간 보정)을 정확히 산출
+          NY_AS_OF=$(python -c "from datetime import datetime, timedelta; from zoneinfo import ZoneInfo; print((datetime.now(ZoneInfo('America/New_York')) - timedelta(hours=6)).date().isoformat())")
+          echo "산출된 NYSE 기준일(America/New_York -6h 보정): $NY_AS_OF (현재 UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ))"
+
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             # 수동 실행 시 --check-eom 우회
-            if [ -n "$INPUT_AS_OF" ]; then
-              python main.py --as-of "$INPUT_AS_OF" --capital "$CAPITAL" --out monthly_signal.json
-            else
-              python main.py --capital "$CAPITAL" --out monthly_signal.json
-            fi
+            TARGET_AS_OF="${INPUT_AS_OF:-$NY_AS_OF}"
+            python main.py --as-of "$TARGET_AS_OF" --capital "$CAPITAL" --out monthly_signal.json
           else
-            # 스케줄 실행 시 NYSE 월말 최종 거래일일 때만 갱신 및 텔레그램 알림 발송
-            python main.py --check-eom --capital "$CAPITAL" --out monthly_signal.json
+            # 스케줄 실행 시 뉴욕 기준일이 NYSE 월말 최종 거래일일 때만 갱신 및 텔레그램 알림 발송
+            python main.py --as-of "$NY_AS_OF" --check-eom --capital "$CAPITAL" --out monthly_signal.json
           fi
 
       - name: Refresh backtest_results.json

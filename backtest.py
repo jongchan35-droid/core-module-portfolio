@@ -27,6 +27,7 @@ from data_loader import (
     DataValidationError,
     _splice_with_proxy,
     compute_unrate_cutoff_month,
+    download_fred_unrate_csv,
     normalize_yfinance_close,
     parse_fred_unrate_csv,
     resample_month_end,
@@ -91,13 +92,7 @@ CRISIS_EPISODES: Tuple[Dict[str, str], ...] = (
 
 
 def _fetch_fred_raw_csv() -> str:
-    resp = requests.get(
-        config.FRED_UNRATE_CSV_URL,
-        timeout=config.HTTP_TIMEOUT_SECONDS,
-        headers={"User-Agent": "core-module-portfolio-backtest/1.0"},
-    )
-    resp.raise_for_status()
-    return resp.text
+    return download_fred_unrate_csv()
 
 
 def _download_backtest_prices(

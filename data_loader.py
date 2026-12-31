@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import calendar
 import io
+import sys
+import time
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from typing import Dict, Iterable, List, Optional, Tuple
@@ -295,21 +297,45 @@ def parse_fred_unrate_csv(csv_text: str, as_of_date: date) -> pd.Series:
     return series
 
 
+def download_fred_unrate_csv(
+    url: str = config.FRED_UNRATE_CSV_URL,
+    timeout: int = config.HTTP_TIMEOUT_SECONDS,
+    max_retries: int = config.HTTP_MAX_RETRIES,
+    backoff_seconds: float = config.HTTP_RETRY_BACKOFF_SECONDS,
+) -> str:
+    """FRED 공개 CSV를 지수 백오프 재시도와 함께 다운로드한다."""
+    last_exc: Optional[Exception] = None
+    attempts = max(1, max_retries)
+
+    for attempt in range(1, attempts + 1):
+        try:
+            resp = requests.get(
+                url,
+                timeout=timeout,
+                headers={"User-Agent": "core-module-portfolio/1.0"},
+            )
+            resp.raise_for_status()
+            return resp.text
+        except requests.RequestException as exc:
+            last_exc = exc
+            if attempt < attempts:
+                wait_sec = backoff_seconds * (2 ** (attempt - 1))
+                print(
+                    f"[재시도 {attempt}/{attempts}] FRED UNRATE 다운로드 실패 ({exc}) "
+                    f"— {wait_sec:.1f}초 후 재시도합니다.",
+                    file=sys.stderr,
+                )
+                time.sleep(wait_sec)
+
+    raise DataValidationError(
+        f"FRED UNRATE CSV 다운로드 실패 ({url}, {attempts}회 시도): {last_exc}"
+    ) from last_exc
+
+
 def fetch_fred_unrate(as_of_date: date) -> pd.Series:
     """FRED 공개 CSV에서 API 키 없이 UNRATE 시계열을 수집하고 시차 필터링한다."""
-    try:
-        resp = requests.get(
-            config.FRED_UNRATE_CSV_URL,
-            timeout=config.HTTP_TIMEOUT_SECONDS,
-            headers={"User-Agent": "core-module-portfolio/1.0"},
-        )
-        resp.raise_for_status()
-    except requests.RequestException as exc:
-        raise DataValidationError(
-            f"FRED UNRATE CSV 다운로드 실패 ({config.FRED_UNRATE_CSV_URL}): {exc}"
-        ) from exc
-
-    return parse_fred_unrate_csv(resp.text, as_of_date)
+    csv_text = download_fred_unrate_csv()
+    return parse_fred_unrate_csv(csv_text, as_of_date)
 
 
 def load_market_dataset(

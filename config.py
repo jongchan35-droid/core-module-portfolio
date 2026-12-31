@@ -71,7 +71,9 @@ HISTORICAL_PRE_INCEPTION_PROXY: Dict[str, str] = {
 MIN_TRADING_DAYS: int = 260
 MAX_DATA_STALE_DAYS: int = 7
 PRICE_LOOKBACK_CALENDAR_DAYS: int = 500
-HTTP_TIMEOUT_SECONDS: int = 20
+HTTP_TIMEOUT_SECONDS: int = 45
+HTTP_MAX_RETRIES: int = 4
+HTTP_RETRY_BACKOFF_SECONDS: float = 3.0
 NYSE_CALENDAR_NAME: str = "NYSE"
 
 # =============================================================================
