@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-26T22:48:41+09:00",
-  "as_of_date": "2026-12-26",
-  "price_data_latest": "2026-12-24",
-  "regime": "FULL_RISK_ON",
-  "regime_description": "강세 추세 풀가동 국면 (모듈 A·B·C 전원 공격 | 주식 60% / 초단기채 0%)",
+  "generated_at": "2027-01-01T07:33:04+00:00",
+  "as_of_date": "2026-12-31",
+  "price_data_latest": "2026-12-31",
+  "regime": "MIXED_NEUTRAL",
+  "regime_description": "중립·혼조 국면 (주식 45% / 초단기채 15%)",
   "capital_krw": 100000000,
   "asset_class_weights": {
-    "equity": 0.6,
+    "equity": 0.45,
     "bond": 0.1,
     "real_asset": 0.3,
-    "ultra_short_bond": 0.0
+    "ultra_short_bond": 0.15
   },
   "data_metadata": {
     "unrate_reference_month": "2026-11",
@@ -24,10 +24,10 @@
       "weight": 0.2,
       "price_condition": {
         "ticker": "^GSPC",
-        "close": 7430.9302,
-        "sma200": 7391.3311,
-        "vs_sma200_pct": 0.005358,
-        "triggered": false
+        "close": 7265.6099,
+        "sma200": 7404.7768,
+        "vs_sma200_pct": -0.018794,
+        "triggered": true
       },
       "macro_condition": {
         "series_id": "UNRATE",
@@ -39,33 +39,33 @@
       }
     },
     "module_b": {
-      "selected_ticker": "VOO",
-      "selected_kr_etf": "TIGER 미국S&P500",
-      "is_defensive": false,
+      "selected_ticker": "SGOV",
+      "selected_kr_etf": "TIGER 미국초단기(3개월이하)국채",
+      "is_defensive": true,
       "weight": 0.15,
       "top_candidate": "VOO",
-      "top_candidate_score": 0.022992,
+      "top_candidate_score": -0.000558,
       "hurdle_ticker": "SGOV",
-      "hurdle_score": 0.02197,
-      "score_spread": 0.001022,
+      "hurdle_score": 0.022886,
+      "score_spread": -0.023444,
       "scores": {
         "VOO": {
-          "r_3m": -0.025824,
-          "r_6m": -0.00334,
-          "r_12m": 0.09814,
-          "score": 0.022992
+          "r_3m": -0.048251,
+          "r_6m": -0.026284,
+          "r_12m": 0.07286,
+          "score": -0.000558
         },
         "VXUS": {
-          "r_3m": -0.057689,
-          "r_6m": -0.061839,
-          "r_12m": 0.069035,
-          "score": -0.016831
+          "r_3m": -0.072334,
+          "r_6m": -0.076419,
+          "r_12m": 0.052421,
+          "score": -0.032111
         },
         "SGOV": {
-          "r_3m": 0.009778,
-          "r_6m": 0.01906,
-          "r_12m": 0.037071,
-          "score": 0.02197
+          "r_3m": 0.010683,
+          "r_6m": 0.019974,
+          "r_12m": 0.038001,
+          "score": 0.022886
         }
       }
     },
@@ -75,34 +75,34 @@
       "is_defensive": false,
       "weight": 0.15,
       "top_candidate": "VNQ",
-      "top_candidate_score": 0.095333,
+      "top_candidate_score": 0.059247,
       "hurdle_ticker": "SGOV",
-      "hurdle_score": 0.02197,
-      "score_spread": 0.073364,
+      "hurdle_score": 0.022886,
+      "score_spread": 0.036361,
       "scores": {
         "IEF": {
-          "r_3m": 0.030072,
-          "r_6m": -0.017142,
-          "r_12m": -0.017684,
-          "score": -0.001585
+          "r_3m": 0.01747,
+          "r_6m": -0.029167,
+          "r_12m": -0.029702,
+          "score": -0.0138
         },
         "TIP": {
-          "r_3m": 0.009436,
-          "r_6m": -0.023803,
-          "r_12m": -0.011798,
-          "score": -0.008722
+          "r_3m": 0.003038,
+          "r_6m": -0.029991,
+          "r_12m": -0.018062,
+          "score": -0.015005
         },
         "VNQ": {
-          "r_3m": 0.102968,
-          "r_6m": 0.034081,
-          "r_12m": 0.148951,
-          "score": 0.095333
+          "r_3m": 0.06663,
+          "r_6m": 1.2e-05,
+          "r_12m": 0.111098,
+          "score": 0.059247
         },
         "SGOV": {
-          "r_3m": 0.009778,
-          "r_6m": 0.01906,
-          "r_12m": 0.037071,
-          "score": 0.02197
+          "r_3m": 0.010683,
+          "r_6m": 0.019974,
+          "r_12m": 0.038001,
+          "score": 0.022886
         }
       }
     }
@@ -156,6 +156,17 @@
     ],
     "tax_advantaged_30pct": [
       {
+        "ticker": "SGOV",
+        "weight": 0.15,
+        "weight_pct": 15.0,
+        "amount_krw": 15000000,
+        "kr_etf": "TIGER 미국초단기(3개월이하)국채",
+        "asset_class": "ultra_short_bond",
+        "sources": [
+          "module_b"
+        ]
+      },
+      {
         "ticker": "VNQ",
         "weight": 0.15,
         "weight_pct": 15.0,
@@ -165,30 +176,18 @@
         "sources": [
           "module_c"
         ]
-      },
-      {
-        "ticker": "VOO",
-        "weight": 0.15,
-        "weight_pct": 15.0,
-        "amount_krw": 15000000,
-        "kr_etf": "TIGER 미국S&P500",
-        "asset_class": "equity",
-        "sources": [
-          "module_b"
-        ]
       }
     ],
     "combined_100pct": [
       {
         "ticker": "VOO",
-        "weight": 0.4,
-        "weight_pct": 40.0,
-        "amount_krw": 40000000,
+        "weight": 0.25,
+        "weight_pct": 25.0,
+        "amount_krw": 25000000,
         "kr_etf": "TIGER 미국S&P500",
         "asset_class": "equity",
         "sources": [
-          "static_core",
-          "module_b"
+          "static_core"
         ]
       },
       {
@@ -211,6 +210,17 @@
         "asset_class": "real_asset",
         "sources": [
           "static_core"
+        ]
+      },
+      {
+        "ticker": "SGOV",
+        "weight": 0.15,
+        "weight_pct": 15.0,
+        "amount_krw": 15000000,
+        "kr_etf": "TIGER 미국초단기(3개월이하)국채",
+        "asset_class": "ultra_short_bond",
+        "sources": [
+          "module_b"
         ]
       },
       {
