@@ -252,8 +252,34 @@ def compute_unrate_cutoff_month(as_of_date: date) -> date:
     return date(two_months_ago_last.year, two_months_ago_last.month, 1)
 
 
-def parse_fred_unrate_csv(csv_text: str, as_of_date: date) -> pd.Series:
-    """FRED UNRATE CSV 텍스트를 파싱하고 시차 차단 필터링을 적용한다."""
+def _apply_unrate_lookahead_and_validate(series: pd.Series, as_of_date: date) -> pd.Series:
+    """실업률 시계열에 시차(Look-ahead Bias) 차단 필터링과 기간·신선도 검증을 적용한다."""
+    cutoff_month = compute_unrate_cutoff_month(as_of_date)
+    filtered = series.dropna().sort_index()
+    filtered = filtered[~filtered.index.duplicated(keep="last")]
+    filtered = filtered.loc[filtered.index <= pd.Timestamp(cutoff_month)]
+    filtered.name = config.MODULE_A_MACRO_SERIES_ID
+
+    if len(filtered) < config.MODULE_A_MACRO_SMA_MONTHS:
+        raise DataValidationError(
+            f"실업률(UNRATE) 데이터가 부족합니다: {len(filtered)}개월 "
+            f"(최소 {config.MODULE_A_MACRO_SMA_MONTHS}개월 필요, 기준일: {as_of_date.isoformat()})"
+        )
+
+    latest_obs_date = filtered.index[-1].date()
+    # 월간 지표이므로 허용 기준월 대비 2개월(65일) 이상 지연 시 이상으로 간주
+    if (cutoff_month - latest_obs_date).days > 65:
+        raise DataValidationError(
+            f"실업률(UNRATE) 데이터가 과도하게 지연되었습니다 "
+            f"(최신 기준월: {latest_obs_date.strftime('%Y-%m')}, "
+            f"기대 기준월: {cutoff_month.strftime('%Y-%m')})"
+        )
+
+    return filtered
+
+
+def _parse_fred_csv_raw(csv_text: str) -> pd.Series:
+    """FRED UNRATE CSV 텍스트를 필터링 없이 전체 월간 시계열로 파싱한다."""
     df = pd.read_csv(io.StringIO(csv_text))
     if df.shape[1] < 2:
         raise DataValidationError("FRED UNRATE CSV 형식이 올바르지 않습니다.")
@@ -269,38 +295,66 @@ def parse_fred_unrate_csv(csv_text: str, as_of_date: date) -> pd.Series:
     df[value_col] = pd.to_numeric(df[value_col], errors="coerce")
     df = df.dropna(subset=[date_col, value_col]).sort_values(date_col)
 
-    cutoff_month = compute_unrate_cutoff_month(as_of_date)
-    df = df.loc[df[date_col] <= pd.Timestamp(cutoff_month)]
-
     series = pd.Series(
         data=df[value_col].astype(float).values,
         index=pd.DatetimeIndex(df[date_col]),
         name=config.MODULE_A_MACRO_SERIES_ID,
     )
-    series = series[~series.index.duplicated(keep="last")].sort_index()
+    return series[~series.index.duplicated(keep="last")].sort_index()
 
-    if len(series) < config.MODULE_A_MACRO_SMA_MONTHS:
+
+def parse_fred_unrate_csv(csv_text: str, as_of_date: date) -> pd.Series:
+    """FRED UNRATE CSV 텍스트를 파싱하고 시차 차단 필터링을 적용한다."""
+    series = _parse_fred_csv_raw(csv_text)
+    return _apply_unrate_lookahead_and_validate(series, as_of_date)
+
+
+def parse_bls_unrate_json(payload: Dict[str, object]) -> pd.Series:
+    """미국 노동통계국(BLS) Public API v1 JSON 응답을 UNRATE 월간 시계열로 파싱한다."""
+    status = payload.get("status")
+    if status != "REQUEST_SUCCEEDED":
         raise DataValidationError(
-            f"FRED UNRATE 데이터가 부족합니다: {len(series)}개월 "
-            f"(최소 {config.MODULE_A_MACRO_SMA_MONTHS}개월 필요, 기준일: {as_of_date.isoformat()})"
+            f"BLS Public API 응답 실패: status={status}, message={payload.get('message')}"
         )
 
-    latest_obs_date = series.index[-1].date()
-    # 월간 지표이므로 허용 기준월 대비 2개월(65일) 이상 지연 시 이상으로 간주
-    if (cutoff_month - latest_obs_date).days > 65:
-        raise DataValidationError(
-            f"FRED UNRATE 데이터가 과도하게 지연되었습니다 "
-            f"(최신 기준월: {latest_obs_date.strftime('%Y-%m')}, "
-            f"기대 기준월: {cutoff_month.strftime('%Y-%m')})"
-        )
+    results = payload.get("Results")
+    series_list = results.get("series", []) if isinstance(results, dict) else []
+    if not series_list:
+        raise DataValidationError("BLS Public API 응답에 시계열 데이터가 비어 있습니다.")
 
-    return series
+    rows: List[Tuple[pd.Timestamp, float]] = []
+    for entry in series_list[0].get("data", []):
+        period = str(entry.get("period", ""))
+        if not (len(period) == 3 and period.startswith("M") and period[1:].isdigit()):
+            continue
+        month_num = int(period[1:])
+        if not (1 <= month_num <= 12):
+            continue
+        year_str = str(entry.get("year", ""))
+        val_str = str(entry.get("value", ""))
+        try:
+            ts = pd.Timestamp(int(year_str), month_num, 1)
+            val = float(val_str)
+        except (TypeError, ValueError):
+            continue
+        rows.append((ts, val))
+
+    if not rows:
+        raise DataValidationError("BLS Public API에서 유효한 월간 실업률 항목을 파싱하지 못했습니다.")
+
+    rows.sort(key=lambda item: item[0])
+    series = pd.Series(
+        data=[v for _, v in rows],
+        index=pd.DatetimeIndex([t for t, _ in rows]),
+        name=config.MODULE_A_MACRO_SERIES_ID,
+    )
+    return series[~series.index.duplicated(keep="last")].sort_index()
 
 
 def download_fred_unrate_csv(
     url: str = config.FRED_UNRATE_CSV_URL,
-    timeout: int = config.HTTP_TIMEOUT_SECONDS,
-    max_retries: int = config.HTTP_MAX_RETRIES,
+    timeout: int = config.FRED_TIMEOUT_SECONDS,
+    max_retries: int = config.FRED_MAX_RETRIES,
     backoff_seconds: float = config.HTTP_RETRY_BACKOFF_SECONDS,
 ) -> str:
     """FRED 공개 CSV를 지수 백오프 재시도와 함께 다운로드한다."""
@@ -332,10 +386,104 @@ def download_fred_unrate_csv(
     ) from last_exc
 
 
+def download_bls_unrate_series(
+    start_year: int,
+    end_year: int,
+    url: str = config.BLS_PUBLIC_API_URL,
+    series_id: str = config.BLS_UNRATE_SERIES_ID,
+    timeout: int = config.HTTP_TIMEOUT_SECONDS,
+    max_retries: int = config.HTTP_MAX_RETRIES,
+    backoff_seconds: float = config.HTTP_RETRY_BACKOFF_SECONDS,
+) -> pd.Series:
+    """미국 노동통계국(BLS) 공식 Public API v1에서 LNS14000000(UNRATE 원천) 시계열을 수집한다.
+
+    BLS Public API v1은 API 키 없이 1회 최대 10년 구간 조회를 지원하므로,
+    요청 기간이 10년을 초과하면 10년 단위로 자동 분할 조회해 병합한다.
+    """
+    chunks: List[pd.Series] = []
+    cur_start = start_year
+    attempts = max(1, max_retries)
+
+    while cur_start <= end_year:
+        cur_end = min(cur_start + 9, end_year)
+        body = {
+            "seriesid": [series_id],
+            "startyear": str(cur_start),
+            "endyear": str(cur_end),
+        }
+
+        last_exc: Optional[Exception] = None
+        parsed_chunk: Optional[pd.Series] = None
+
+        for attempt in range(1, attempts + 1):
+            try:
+                resp = requests.post(
+                    url,
+                    json=body,
+                    timeout=timeout,
+                    headers={
+                        "Content-Type": "application/json",
+                        "User-Agent": "core-module-portfolio/1.0",
+                    },
+                )
+                resp.raise_for_status()
+                parsed_chunk = parse_bls_unrate_json(resp.json())
+                break
+            except (requests.RequestException, ValueError, DataValidationError) as exc:
+                last_exc = exc
+                if attempt < attempts:
+                    wait_sec = backoff_seconds * (2 ** (attempt - 1))
+                    print(
+                        f"[재시도 {attempt}/{attempts}] BLS({cur_start}-{cur_end}) 요청 실패 ({exc}) "
+                        f"— {wait_sec:.1f}초 후 재시도합니다.",
+                        file=sys.stderr,
+                    )
+                    time.sleep(wait_sec)
+
+        if parsed_chunk is None:
+            raise DataValidationError(
+                f"BLS 공식 API 실업률 수집 실패 ({cur_start}-{cur_end}, {attempts}회 시도): {last_exc}"
+            ) from last_exc
+
+        chunks.append(parsed_chunk)
+        cur_start = cur_end + 1
+
+    combined = pd.concat(chunks).sort_index()
+    combined = combined[~combined.index.duplicated(keep="last")]
+    combined.name = config.MODULE_A_MACRO_SERIES_ID
+    return combined
+
+
 def fetch_fred_unrate(as_of_date: date) -> pd.Series:
-    """FRED 공개 CSV에서 API 키 없이 UNRATE 시계열을 수집하고 시차 필터링한다."""
-    csv_text = download_fred_unrate_csv()
-    return parse_fred_unrate_csv(csv_text, as_of_date)
+    """FRED 공개 CSV에서 UNRATE 시계열을 수집하며, 차단/타임아웃 시 BLS 공식 API로 자동 폴백한다."""
+    try:
+        csv_text = download_fred_unrate_csv()
+        return parse_fred_unrate_csv(csv_text, as_of_date)
+    except DataValidationError as fred_err:
+        print(
+            f"[폴백] FRED CSV 응답 불가({fred_err}) → "
+            f"미국 노동통계국(BLS) 공식 API({config.BLS_UNRATE_SERIES_ID})로 전환합니다.",
+            file=sys.stderr,
+        )
+        bls_series = download_bls_unrate_series(
+            start_year=as_of_date.year - 2,
+            end_year=as_of_date.year,
+        )
+        return _apply_unrate_lookahead_and_validate(bls_series, as_of_date)
+
+
+def fetch_unrate_full_series(start_year: int, end_year: int) -> pd.Series:
+    """백테스트용 전체 기간 UNRATE 시계열을 수집한다 (FRED 우선, 실패 시 BLS 공식 API 폴백)."""
+    try:
+        csv_text = download_fred_unrate_csv()
+        return _parse_fred_csv_raw(csv_text)
+    except DataValidationError as fred_err:
+        print(
+            f"[폴백] 백테스트 FRED CSV 응답 불가({fred_err}) → "
+            f"BLS 공식 API({config.BLS_UNRATE_SERIES_ID}, {start_year}-{end_year})로 전환합니다.",
+            file=sys.stderr,
+        )
+        return download_bls_unrate_series(start_year=start_year, end_year=end_year)
 
 
 def load_market_dataset(

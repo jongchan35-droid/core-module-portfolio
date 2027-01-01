@@ -27,9 +27,8 @@ from data_loader import (
     DataValidationError,
     _splice_with_proxy,
     compute_unrate_cutoff_month,
-    download_fred_unrate_csv,
+    fetch_unrate_full_series,
     normalize_yfinance_close,
-    parse_fred_unrate_csv,
     resample_month_end,
 )
 from signal_engine import evaluate_portfolio
@@ -91,8 +90,11 @@ CRISIS_EPISODES: Tuple[Dict[str, str], ...] = (
 )
 
 
-def _fetch_fred_raw_csv() -> str:
-    return download_fred_unrate_csv()
+def _fetch_unrate_full(start_date: date, end_date: date) -> pd.Series:
+    return fetch_unrate_full_series(
+        start_year=start_date.year - 2,
+        end_year=end_date.year,
+    )
 
 
 def _download_backtest_prices(
@@ -598,8 +600,7 @@ def run_backtest_cli(argv: Optional[Sequence[str]] = None) -> int:
             start_date=args.start,
             end_date=end_dt,
         )
-        fred_csv = _fetch_fred_raw_csv()
-        unrate_full = parse_fred_unrate_csv(fred_csv, as_of_date=end_dt + timedelta(days=60))
+        unrate_full = _fetch_unrate_full(start_date=args.start, end_date=end_dt)
         payload = run_walk_forward_backtest(
             daily_closes=daily_closes,
             unrate_full_series=unrate_full,

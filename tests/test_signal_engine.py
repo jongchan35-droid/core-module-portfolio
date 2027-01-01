@@ -22,9 +22,12 @@ from data_loader import (
     MarketDataset,
     _splice_with_proxy,
     compute_unrate_cutoff_month,
+    download_bls_unrate_series,
     download_fred_unrate_csv,
+    fetch_fred_unrate,
     is_nyse_month_end_trading_day,
     normalize_yfinance_close,
+    parse_bls_unrate_json,
     parse_fred_unrate_csv,
     resample_month_end,
     validate_price_data,
@@ -397,4 +400,68 @@ class TestDataLoaderSafeguards:
             with pytest.raises(DataValidationError, match="3회 시도"):
                 download_fred_unrate_csv(max_retries=3, backoff_seconds=0.1)
         assert mock_get.call_count == 3
+
+    def test_parse_bls_unrate_json_and_skip_m13(self) -> None:
+        payload = {
+            "status": "REQUEST_SUCCEEDED",
+            "Results": {
+                "series": [
+                    {
+                        "seriesID": "LNS14000000",
+                        "data": [
+                            {"year": "2024", "period": "M13", "value": "4.0"},
+                            {"year": "2024", "period": "M06", "value": "4.1"},
+                            {"year": "2024", "period": "M05", "value": "4.0"},
+                            {"year": "2024", "period": "M04", "value": "3.9"},
+                        ],
+                    }
+                ]
+            },
+        }
+        s = parse_bls_unrate_json(payload)
+        assert len(s) == 3
+        assert s.index[-1] == pd.Timestamp("2024-06-01")
+        assert s.iloc[-1] == pytest.approx(4.1)
+
+    def test_fetch_fred_unrate_falls_back_to_bls_with_lookahead_guard(self) -> None:
+        months = pd.date_range("2023-01-01", "2024-06-01", freq="MS")
+        bls_data = [
+            {"year": str(m.year), "period": f"M{m.month:02d}", "value": "4.1" if m.month == 6 and m.year == 2024 else "3.9"}
+            for m in months
+        ]
+        mock_post_resp = MagicMock()
+        mock_post_resp.raise_for_status.return_value = None
+        mock_post_resp.json.return_value = {
+            "status": "REQUEST_SUCCEEDED",
+            "Results": {"series": [{"seriesID": "LNS14000000", "data": bls_data}]},
+        }
+
+        with patch(
+            "data_loader.download_fred_unrate_csv",
+            side_effect=DataValidationError("FRED timeout"),
+        ), patch("data_loader.requests.post", return_value=mock_post_resp):
+            series = fetch_fred_unrate(as_of_date=date(2024, 6, 28))
+
+        # 2024-06-28 기준 -> 2024-06 미래 데이터는 차단되고 2024-05까지만 남아야 함
+        assert series.index[-1] == pd.Timestamp("2024-05-01")
+        assert series.iloc[-1] == pytest.approx(3.9)
+
+    def test_download_bls_chunks_over_10_years(self) -> None:
+        mock_resp = MagicMock()
+        mock_resp.raise_for_status.return_value = None
+        mock_resp.json.side_effect = [
+            {
+                "status": "REQUEST_SUCCEEDED",
+                "Results": {"series": [{"seriesID": "LNS14000000", "data": [{"year": "2015", "period": "M01", "value": "5.7"}]}]},
+            },
+            {
+                "status": "REQUEST_SUCCEEDED",
+                "Results": {"series": [{"seriesID": "LNS14000000", "data": [{"year": "2024", "period": "M05", "value": "4.0"}]}]},
+            },
+        ]
+        with patch("data_loader.requests.post", return_value=mock_resp) as mock_post:
+            series = download_bls_unrate_series(start_year=2010, end_year=2026)
+
+        assert mock_post.call_count == 2
+        assert len(series) == 2
 

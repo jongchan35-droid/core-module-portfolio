@@ -49,6 +49,9 @@ MOMENTUM_LOOKBACK_MONTHS: Tuple[int, ...] = (3, 6, 12)
 FRED_UNRATE_CSV_URL: str = (
     f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={MODULE_A_MACRO_SERIES_ID}"
 )
+# FRED UNRATE의 공식 원천 시계열 (미국 노동통계국 BLS 계절조정 실업률, API 키 불필요)
+BLS_UNRATE_SERIES_ID: str = "LNS14000000"
+BLS_PUBLIC_API_URL: str = "https://api.bls.gov/publicAPI/v1/timeseries/data/"
 
 # 신호 계산에 실제로 가격이 필요한 티커 목록
 SIGNAL_PRICE_TICKERS: Tuple[str, ...] = (
@@ -71,9 +74,11 @@ HISTORICAL_PRE_INCEPTION_PROXY: Dict[str, str] = {
 MIN_TRADING_DAYS: int = 260
 MAX_DATA_STALE_DAYS: int = 7
 PRICE_LOOKBACK_CALENDAR_DAYS: int = 500
-HTTP_TIMEOUT_SECONDS: int = 45
-HTTP_MAX_RETRIES: int = 4
-HTTP_RETRY_BACKOFF_SECONDS: float = 3.0
+FRED_TIMEOUT_SECONDS: int = 15
+FRED_MAX_RETRIES: int = 2
+HTTP_TIMEOUT_SECONDS: int = 30
+HTTP_MAX_RETRIES: int = 3
+HTTP_RETRY_BACKOFF_SECONDS: float = 2.0
 NYSE_CALENDAR_NAME: str = "NYSE"
 
 # =============================================================================
